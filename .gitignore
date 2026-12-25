@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build / Capacitor outputs
+www/
+ios/
+build/
+dist/
+Payload/
+*.ipa
+
+# Caches & logs
+.cache/
+*.log
+npm-debug.log*
+
+# Environment & OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
