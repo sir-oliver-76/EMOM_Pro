@@ -506,8 +506,15 @@ main#setup{
 .hero-art .hero-ring-outer{animation:hero-spin 45s linear infinite both}
 .hero-art .hero-ring-mid{animation:hero-spin 60s linear infinite both}
 .hero-art .hero-ring-inner{animation:hero-spin 30s linear infinite reverse both}
+.hero-art .hero-center-carbon{opacity:0;transition:opacity .2s ease}
+.hero-art .hero-center-fade{opacity:1;transition:opacity .2s ease}
+.hero-art[data-logo-center="carbon"] .hero-center-carbon,
+.hero-art.hero-center-carbon-on .hero-center-carbon{opacity:1}
+.hero-art[data-logo-center="carbon"] .hero-center-fade,
+.hero-art.hero-center-carbon-on .hero-center-fade{opacity:0}
 @media (prefers-reduced-motion:reduce){
   .hero-art .hero-ring{animation:none;will-change:auto}
+  .hero-art .hero-center-carbon,.hero-art .hero-center-fade{transition:none}
 }
 :root[data-theme="light"] .hero-art{
   filter:drop-shadow(0 6px 14px rgba(15,23,42,.10));
@@ -6137,7 +6144,7 @@ body.emom-modal-open{
         <div class="hero-sub">EVERY MINUTE ON THE MINUTE</div>
         <p class="hero-desc" id="hdesc"></p>
       </div>
-      <div class="hero-art" aria-hidden="true">
+      <div class="hero-art" data-logo-center="transparent" aria-hidden="true">
         <svg class="logo-dark" viewBox="0 0 140 140" fill="none">
           <defs>
             <radialGradient id="emom-dark-glow" cx="50%" cy="50%" r="50%">
@@ -6157,13 +6164,18 @@ body.emom-modal-open{
               <stop offset="56%" stop-color="#000000" stop-opacity=".08"/>
               <stop offset="100%" stop-color="#000000" stop-opacity=".68"/>
             </radialGradient>
-            <linearGradient id="emom-dark-plat-ring" x1="16" y1="22" x2="124" y2="118" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#5d6572"/>
-              <stop offset="22%" stop-color="#d8dfe8"/>
-              <stop offset="44%" stop-color="#6a7382"/>
-              <stop offset="68%" stop-color="#eef2f7"/>
-              <stop offset="86%" stop-color="#7c8594"/>
-              <stop offset="100%" stop-color="#3c434f"/>
+            <radialGradient id="emom-dark-center-fade" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#050608" stop-opacity=".42"/>
+              <stop offset="64%" stop-color="#050608" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="emom-dark-acc-sheen" x1="33.58" y1="106.42" x2="114" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".72"/>
+              <stop offset="18%" stop-color="#ffffff" stop-opacity=".34"/>
+              <stop offset="44%" stop-color="#ffffff" stop-opacity=".04"/>
+              <stop offset="68%" stop-color="#0b0e14" stop-opacity=".30"/>
+              <stop offset="88%" stop-color="#0b0e14" stop-opacity=".56"/>
+              <stop offset="100%" stop-color="#07090d" stop-opacity=".72"/>
             </linearGradient>
             <linearGradient id="emom-dark-plat-ring-inner" x1="114" y1="26" x2="26" y2="114" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#dfe6ef"/>
@@ -6221,9 +6233,12 @@ body.emom-modal-open{
             </filter>
           </defs>
           <circle cx="70" cy="70" r="64" fill="url(#emom-dark-glow)"/>
-          <!-- Inner woven carbon plate -->
-          <circle cx="70" cy="70" r="44.5" fill="url(#emom-dark-carbon)"/>
-          <circle cx="70" cy="70" r="44.5" fill="url(#emom-dark-carbon-vig)"/>
+          <!-- Inner center: transparent radial fade by default; woven carbon plate toggleable -->
+          <circle class="hero-center-fade" cx="70" cy="70" r="44.5" fill="url(#emom-dark-center-fade)"/>
+          <g class="hero-center-carbon">
+            <circle cx="70" cy="70" r="44.5" fill="url(#emom-dark-carbon)"/>
+            <circle cx="70" cy="70" r="44.5" fill="url(#emom-dark-carbon-vig)"/>
+          </g>
           <!-- Outer hairline guide track & accent-coupled rotating arcs -->
           <circle cx="70" cy="70" r="58.5" stroke="#8a94a6" stroke-opacity=".28" stroke-width="1.2"/>
           <g class="hero-ring hero-ring-outer">
@@ -6234,13 +6249,14 @@ body.emom-modal-open{
             <circle cx="70" cy="70" r="58.5" stroke="var(--acc)" stroke-opacity=".92" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="86 282" transform="rotate(90 70 70)"/>
             <circle cx="70" cy="70" r="58.5" stroke="#ffffff" stroke-opacity=".54" stroke-width=".75" stroke-linecap="round" stroke-dasharray="86 282" transform="rotate(90 70 70)"/>
           </g>
-          <!-- Main 3D brushed platinum / graphite bezel ring (r=51.5) -->
+          <!-- Main 3D brushed accent-coupled metallic bezel ring (r=51.5) -->
           <circle cx="70" cy="70" r="51.5" stroke="#0c0f15" stroke-opacity=".82" stroke-width="6.4"/>
-          <circle cx="70" cy="70" r="51.5" stroke="url(#emom-dark-plat-ring)" stroke-width="4.8" stroke-opacity=".28"/>
+          <circle cx="70" cy="70" r="51.5" stroke="var(--acc)" stroke-width="4.8" stroke-opacity=".22"/>
           <g mask="url(#emom-dark-ring-mask)">
-            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="url(#emom-dark-plat-ring)" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="var(--acc)" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="url(#emom-dark-acc-sheen)" stroke-width="4.6" stroke-linecap="round"/>
             <path d="M 33.58 106.42 A 51.5 51.5 0 0 0 112.19 99.54" stroke="url(#emom-dark-arc-hi)" stroke-width="4.6" stroke-linecap="round"/>
-            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="var(--acc)" stroke-opacity=".24" stroke-width="1.05" stroke-linecap="round"/>
+            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="var(--acc)" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
           </g>
           <!-- Recessed inner bevel ring & rotating titanium segments (r=44.5) -->
           <circle cx="70" cy="70" r="44.5" stroke="#090c11" stroke-opacity=".88" stroke-width="3.2"/>
@@ -6335,13 +6351,18 @@ body.emom-modal-open{
               <stop offset="58%" stop-color="#0f172a" stop-opacity=".08"/>
               <stop offset="100%" stop-color="#090c12" stop-opacity=".58"/>
             </radialGradient>
-            <linearGradient id="emom-light-plat-ring" x1="16" y1="22" x2="124" y2="118" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#647080"/>
-              <stop offset="22%" stop-color="#e5ebf3"/>
-              <stop offset="46%" stop-color="#7c8796"/>
-              <stop offset="70%" stop-color="#f8fafc"/>
-              <stop offset="88%" stop-color="#8b95a5"/>
-              <stop offset="100%" stop-color="#4e5766"/>
+            <radialGradient id="emom-light-center-fade" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0f172a" stop-opacity=".40"/>
+              <stop offset="68%" stop-color="#0f172a" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="emom-light-acc-sheen" x1="33.58" y1="106.42" x2="114" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".76"/>
+              <stop offset="18%" stop-color="#ffffff" stop-opacity=".36"/>
+              <stop offset="44%" stop-color="#ffffff" stop-opacity=".04"/>
+              <stop offset="68%" stop-color="#0f172a" stop-opacity=".28"/>
+              <stop offset="88%" stop-color="#0f172a" stop-opacity=".50"/>
+              <stop offset="100%" stop-color="#0a0f18" stop-opacity=".64"/>
             </linearGradient>
             <linearGradient id="emom-light-plat-ring-inner" x1="114" y1="26" x2="26" y2="114" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#e6ecf4"/>
@@ -6397,11 +6418,14 @@ body.emom-modal-open{
               <feDropShadow dx="0" dy="2.0" stdDeviation="1.8" flood-color="#0a0f18" flood-opacity=".68"/>
             </filter>
           </defs>
-          <circle cx="70" cy="70" r="64.5" fill="url(#emom-light-disc)" stroke="rgba(15,23,42,.16)" stroke-width="1.4"/>
+          <circle class="hero-center-carbon" cx="70" cy="70" r="64.5" fill="url(#emom-light-disc)" stroke="rgba(15,23,42,.16)" stroke-width="1.4"/>
           <circle cx="70" cy="70" r="63" fill="url(#emom-light-glow)"/>
-          <!-- Inner woven graphite carbon plate -->
-          <circle cx="70" cy="70" r="44.5" fill="url(#emom-light-carbon)"/>
-          <circle cx="70" cy="70" r="44.5" fill="url(#emom-light-carbon-vig)"/>
+          <!-- Inner center: transparent radial fade by default; woven graphite carbon plate toggleable -->
+          <circle class="hero-center-fade" cx="70" cy="70" r="44.5" fill="url(#emom-light-center-fade)"/>
+          <g class="hero-center-carbon">
+            <circle cx="70" cy="70" r="44.5" fill="url(#emom-light-carbon)"/>
+            <circle cx="70" cy="70" r="44.5" fill="url(#emom-light-carbon-vig)"/>
+          </g>
           <!-- Outer hairline guide track & accent-coupled rotating arcs -->
           <circle cx="70" cy="70" r="58.5" stroke="rgba(15,23,42,.18)" stroke-width="1.25"/>
           <g class="hero-ring hero-ring-outer">
@@ -6412,13 +6436,14 @@ body.emom-modal-open{
             <circle cx="70" cy="70" r="58.5" stroke="var(--acc-ink)" stroke-opacity=".88" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="86 282" transform="rotate(90 70 70)"/>
             <circle cx="70" cy="70" r="58.5" stroke="#ffffff" stroke-opacity=".58" stroke-width=".75" stroke-linecap="round" stroke-dasharray="86 282" transform="rotate(90 70 70)"/>
           </g>
-          <!-- Main 3D brushed platinum / graphite bezel ring (r=51.5) -->
+          <!-- Main 3D brushed accent-coupled metallic bezel ring (r=51.5) -->
           <circle cx="70" cy="70" r="51.5" stroke="rgba(15,23,42,.30)" stroke-width="6.2"/>
-          <circle cx="70" cy="70" r="51.5" stroke="url(#emom-light-plat-ring)" stroke-width="4.8" stroke-opacity=".35"/>
+          <circle cx="70" cy="70" r="51.5" stroke="var(--acc-ink)" stroke-width="4.8" stroke-opacity=".24"/>
           <g mask="url(#emom-light-ring-mask)">
-            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="url(#emom-light-plat-ring)" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="var(--acc-ink)" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="url(#emom-light-acc-sheen)" stroke-width="4.6" stroke-linecap="round"/>
             <path d="M 33.58 106.42 A 51.5 51.5 0 0 0 112.19 99.54" stroke="url(#emom-light-arc-hi)" stroke-width="4.6" stroke-linecap="round"/>
-            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="var(--acc-ink)" stroke-opacity=".22" stroke-width="1.05" stroke-linecap="round"/>
+            <path d="M 33.58 106.42 A 51.5 51.5 0 1 0 30.55 36.90" stroke="var(--acc)" stroke-opacity=".50" stroke-width="1.2" stroke-linecap="round"/>
           </g>
           <!-- Recessed inner bevel ring & rotating titanium segments (r=44.5) -->
           <circle cx="70" cy="70" r="44.5" stroke="rgba(15,23,42,.62)" stroke-width="3.0"/>
