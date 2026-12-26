@@ -503,10 +503,10 @@ main#setup{
   transform-origin:70px 70px;
   will-change:transform;
 }
-.hero-art .hero-ring-outer{animation:hero-spin 45s linear infinite both}
-.hero-art .hero-ring-thick{animation:hero-spin 60s linear infinite reverse both}
-.hero-art .hero-ring-mid{animation:hero-spin 60s linear infinite reverse both}
-.hero-art .hero-ring-inner{animation:hero-spin 30s linear infinite reverse both}
+.hero-art .hero-ring-outer{animation:hero-spin 38s linear infinite both}
+.hero-art .hero-ring-thick{animation:hero-spin 54s linear infinite reverse both}
+.hero-art .hero-ring-mid{animation:hero-spin 84s linear infinite both}
+.hero-art .hero-ring-inner{animation:hero-spin 26s linear infinite reverse both}
 .hero-art .hero-center-carbon,.inf-emblem .hero-center-carbon{opacity:0;transition:opacity .2s ease}
 .hero-art .hero-center-fade,.inf-emblem .hero-center-fade{opacity:1;transition:opacity .2s ease}
 .hero-art[data-logo-center="carbon"] .hero-center-carbon,
@@ -1760,28 +1760,6 @@ button.wdel svg{width:16px;height:16px}
 }
 .ach-iprog .ach-pbar{flex:1;margin-top:0;height:4px;min-width:0;border-radius:999px}
 .ach-iprog > span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
-.ach-card-brand-wrap{
-  margin-top:12px;
-  padding-top:4px;
-  display:flex;
-  justify-content:center;
-}
-.ach-card-brand-wrap .emom-logo-lockup{
-  margin-top:0;
-  gap:3px;
-  opacity:.86;
-}
-.ach-card-brand-wrap .emom-logo-main{
-  font-size:15px !important;
-}
-.ach-card-brand-wrap .pro-badge{
-  margin-top:1.125px;
-  padding:1.125px 2.625px;
-  font-size:3.6px !important;
-  letter-spacing:.11em !important;
-  line-height:1 !important;
-  border-width:.6px;
-}
 .ach-item.unlocked .ach-pfill,
 .ach-modal-box.unlocked .ach-pfill{
   background:var(--ach-bar);
@@ -2208,7 +2186,7 @@ button.wdel svg{width:16px;height:16px}
   #run:not([hidden]):not(.done) > .ctl{grid-area:ctl;margin:0}
 }
 #ring{display:none;overflow:visible}
-#ring circle{fill:none;stroke-width:4.0}
+#ring circle{fill:none;stroke-width:5.0}
 #ring .rb{stroke:rgba(255,255,255,.22)}
 #rp{fill:var(--ringc,var(--pc,var(--acc)));fill-opacity:.11;stroke:none;pointer-events:none}
 #rp-tick{fill:none;stroke:var(--ringc,var(--pc,var(--acc)));stroke-opacity:.26;stroke-width:.55;stroke-linecap:butt;pointer-events:none}
@@ -2218,17 +2196,17 @@ button.wdel svg{width:16px;height:16px}
 :root[data-pacing-sector="0"] #rp,
 :root[data-pacing-sector="0"] #rp-tick{display:none !important}
 #rf{stroke:var(--ringc,#fff);stroke-linecap:butt;stroke-dasharray:289.03;stroke-dashoffset:0}
-#ring .rb-total{display:none;fill:none;stroke:rgba(255,255,255,.11);stroke-width:2.8}
-#rf-total{display:none;fill:none;stroke:color-mix(in srgb,var(--ringc,var(--pc,var(--acc))) 56%,#07090d);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:246.30;stroke-dashoffset:0;transition:stroke-dashoffset .12s linear}
+#ring .rb-total{display:none;fill:none;stroke:rgba(255,255,255,.11);stroke-width:3.3}
+#rf-total{display:none;fill:none;stroke:color-mix(in srgb,var(--ringc,var(--pc,var(--acc))) 56%,#07090d);stroke-width:3.3;stroke-linecap:round;stroke-dasharray:246.30;stroke-dashoffset:0;transition:stroke-dashoffset .12s linear}
 :root[data-pacing-sector="0"] #rf{stroke-linecap:round}
 [data-layout=doublering] #session-track{display:none !important}
 [data-layout=doublering] #ring .rb-total,
 [data-layout=doublering] #rf-total{display:inline}
-#time .dm-svg{display:block;width:min(100%,100%);height:auto;max-width:100%;max-height:100%;overflow:visible}
-#time .dm-off{fill:rgba(255,255,255,.055)}
-#time .dm-on{fill:#f8fafc;filter:drop-shadow(0 0 2.4px color-mix(in srgb,var(--pc,var(--acc)) 65%,transparent))}
-[data-layout=dotmatrixdepth] #time .dm-on{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--pc,var(--acc)) 76%,transparent))}
-[data-layout=ringmatrix] #time .dm-off{fill:rgba(255,255,255,.05)}
+#time .dm-svg{display:block;width:100%;height:auto;max-width:100%;max-height:100%;overflow:visible;shape-rendering:geometricPrecision}
+#time .dm-off{fill:rgba(255,255,255,.045)}
+#time .dm-on{fill:#ffffff;filter:drop-shadow(0 0 1.8px color-mix(in srgb,var(--pc,var(--acc)) 58%,transparent))}
+[data-layout=dotmatrixdepth] #time .dm-on{filter:drop-shadow(0 0 2.4px color-mix(in srgb,var(--pc,var(--acc)) 70%,transparent))}
+[data-layout=ringmatrix] #time .dm-off{fill:rgba(255,255,255,.042)}
 #pbar-wrap{display:none}
 #time{font-family:var(--font);font-size:clamp(3.2rem,min(28vw,25dvh),11rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:1}
 [data-num=thin] #time{font-family:var(--font);font-weight:300;letter-spacing:.04em}
@@ -2244,10 +2222,10 @@ button.wdel svg{width:16px;height:16px}
   --run-nx-lh:1.2;
   --run-nx-fw:900;
   --run-nx-mh:clamp(30px,4.6dvh,42px);
-  --run-tot-fs:clamp(1.02rem,min(4.3vw,2.55dvh),1.34rem);
+  --run-tot-fs:clamp(1.28rem,min(5.4vw,3.1dvh),1.68rem);
   --run-tot-lh:1.2;
   --run-tot-fw:800;
-  --run-tot-mh:clamp(26px,3.8dvh,34px);
+  --run-tot-mh:clamp(32px,4.5dvh,42px);
   --run-track-mt:clamp(5px,.8dvh,8px);
   --run-meta-extra:0px;
   --run-meta-h:calc(var(--run-info-mh) + var(--run-nx-mh) + var(--run-tot-mh) + 10px + var(--run-track-mt) + (3 * var(--run-meta-gap)) + 2px + var(--run-meta-extra));
@@ -2429,6 +2407,8 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=minimal] #bar u{background:color-mix(in srgb,var(--fg) 20%,transparent)}
 [data-layout=minimal] #bar i{background:var(--pc)}
 [data-layout=minimal] .round-markers .rm-tick{background:color-mix(in srgb,var(--fg) 70%,transparent);box-shadow:none}
+[data-layout=minimal] #tw{height:clamp(148px,min(72vw,36dvh,66vmin),340px);min-height:clamp(148px,min(72vw,36dvh,66vmin),340px);max-height:clamp(148px,min(72vw,36dvh,66vmin),340px)}
+[data-layout=minimal] #time{font-size:clamp(4.4rem,min(31vw,29dvh),12.5rem)}
 [data-layout=minimal] .ctl button{background:var(--card);color:var(--fg);border:0}
 [data-layout=minimal] #plus{background:var(--fg);color:var(--bg)}
 
@@ -2445,7 +2425,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=ring] #lab{background:var(--pglow,color-mix(in srgb,var(--pc) 15%,transparent));border:1px solid color-mix(in srgb,var(--pc) 42%,transparent);color:var(--ringc)}
 [data-layout=ring] #tw{position:relative;display:grid;place-items:center;width:clamp(188px,min(80vw,42dvh,80vmin),388px);height:clamp(188px,min(80vw,42dvh,80vmin),388px);min-height:clamp(188px,min(80vw,42dvh,80vmin),388px);max-height:clamp(188px,min(80vw,42dvh,80vmin),388px);aspect-ratio:1;margin:0 0 auto;padding:0}
 [data-layout=ring] #ring{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-[data-layout=ring] #time{font-size:clamp(2.85rem,min(19.5vw,12.5dvh,19vmin),6.2rem);max-width:84%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative}
+[data-layout=ring] #time{font-size:clamp(3.35rem,min(22.5vw,14.8dvh,22vmin),7.1rem);max-width:84%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative}
 [data-layout=ring] .ctl button{border-radius:999px}
 
 /* Doppelring (Kreis im Kreis: außen Phase, innen abgedunkelte Gesamtzeit) */
@@ -2464,7 +2444,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=doublering] #lab{background:var(--pglow,color-mix(in srgb,var(--pc) 15%,transparent));border:1px solid color-mix(in srgb,var(--pc) 42%,transparent);color:var(--ringc)}
 [data-layout=doublering] #tw{position:relative;display:grid;place-items:center;width:clamp(188px,min(80vw,42dvh,80vmin),388px);height:clamp(188px,min(80vw,42dvh,80vmin),388px);min-height:clamp(188px,min(80vw,42dvh,80vmin),388px);max-height:clamp(188px,min(80vw,42dvh,80vmin),388px);aspect-ratio:1;margin:0 0 auto;padding:0}
 [data-layout=doublering] #ring{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-[data-layout=doublering] #time{font-size:clamp(2.45rem,min(16.8vw,10.8dvh,16.4vmin),5.4rem);max-width:70%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative}
+[data-layout=doublering] #time{font-size:clamp(2.85rem,min(19vw,12.6dvh,18.6vmin),6.1rem);max-width:72%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative}
 [data-layout=doublering] .ctl button{border-radius:999px}
 
 [data-layout=combo] #tw{position:relative;display:grid;place-items:center;width:clamp(188px,min(80vw,42dvh,80vmin),388px);height:clamp(188px,min(80vw,42dvh,80vmin),388px);min-height:clamp(188px,min(80vw,42dvh,80vmin),388px);max-height:clamp(188px,min(80vw,42dvh,80vmin),388px);aspect-ratio:1;margin:0 0 auto;padding:0}
@@ -2473,7 +2453,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=combo] #rp{fill:currentColor;fill-opacity:.10;stroke:none}
 [data-layout=combo] #rp-tick{stroke:currentColor;stroke-opacity:.24;stroke-width:.55}
 [data-layout=combo] #run{--ringc:currentColor}
-[data-layout=combo] #time{font-size:clamp(2.85rem,min(19.5vw,12.5dvh,19vmin),6.2rem);max-width:84%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative}
+[data-layout=combo] #time{font-size:clamp(3.35rem,min(22.5vw,14.8dvh,22vmin),7.1rem);max-width:84%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative}
 [data-layout=combo] .ctl button{border-radius:999px}
 
 /* Balken + Zahl */
@@ -2565,7 +2545,7 @@ button.wdel svg{width:16px;height:16px}
   box-sizing:border-box;
 }
 [data-layout=colorflood] #ring{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-[data-layout=colorflood] #ring circle{stroke-width:4.4}
+[data-layout=colorflood] #ring circle{stroke-width:5.2}
 [data-layout=colorflood] #ring .rb{stroke:rgba(255,255,255,.18)}
 [data-layout=colorflood] #ring-ticks{display:none}
 [data-layout=colorflood] #rp{
@@ -2580,7 +2560,7 @@ button.wdel svg{width:16px;height:16px}
 }
 [data-layout=colorflood] #ring #rf{
   stroke:color-mix(in srgb,var(--pc) 74%,#ffffff);
-  stroke-width:4.4;
+  stroke-width:5.2;
   stroke-linecap:butt;
   filter:drop-shadow(0 0 12px color-mix(in srgb,var(--pc) 54%,transparent));
 }
@@ -2588,7 +2568,7 @@ button.wdel svg{width:16px;height:16px}
   stroke-linecap:round;
 }
 [data-layout=colorflood] #time{
-  font-size:clamp(2.8rem,min(19vw,12.2dvh,18.6vmin),6.0rem);
+  font-size:clamp(3.3rem,min(22vw,14.5dvh,21.5vmin),6.9rem);
   max-width:84%;padding:0 4px;box-sizing:border-box;text-align:center;
   font-variant-numeric:tabular-nums;position:relative;color:#ffffff;
   text-shadow:0 2px 14px rgba(0,0,0,.24);
@@ -2745,11 +2725,11 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=dotmatrix] #ring circle.rb{display:none}
 [data-layout=dotmatrixdepth] #ring circle.rb{
   stroke:color-mix(in srgb,var(--pc) 12%,rgba(255,255,255,.07));
-  stroke-width:4.6;
+  stroke-width:5.4;
 }
 [data-layout=ringmatrix] #ring circle.rb{
   stroke:color-mix(in srgb,var(--pc) 20%,rgba(255,255,255,.16));
-  stroke-width:4.6;
+  stroke-width:5.4;
 }
 :is([data-layout=dotmatrix],[data-layout=dotmatrixdepth],[data-layout=ringmatrix]) #rp{
   display:none !important;
@@ -2766,7 +2746,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=ringmatrix] #ring-ticks line.maj{stroke:var(--pc);stroke-opacity:.62}
 :is([data-layout=dotmatrix],[data-layout=dotmatrixdepth],[data-layout=ringmatrix]) #ring #rf{
   stroke:var(--pc);
-  stroke-width:4.6;
+  stroke-width:5.4;
   stroke-linecap:butt;
   filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pc) 36%,transparent));
 }
@@ -2777,10 +2757,10 @@ button.wdel svg{width:16px;height:16px}
   stroke-linecap:round;
 }
 :is([data-layout=dotmatrix],[data-layout=dotmatrixdepth],[data-layout=ringmatrix]) #time{
-  width:72%;max-width:72%;padding:0 2px;box-sizing:border-box;
+  width:78%;max-width:78%;padding:0 2px;box-sizing:border-box;
   display:flex;align-items:center;justify-content:center;
-  font-size:clamp(2.35rem,min(16.2vw,10.6dvh,15.6vmin),5.2rem);
-  font-variant-numeric:tabular-nums;position:relative;color:#f8fafc;
+  font-size:clamp(2.7rem,min(18.6vw,12.2dvh,18vmin),5.85rem);
+  font-variant-numeric:tabular-nums;position:relative;color:#ffffff;
 }
 :is([data-layout=dotmatrix],[data-layout=dotmatrixdepth],[data-layout=ringmatrix]) .run-ex-card,
 :is([data-layout=dotmatrix],[data-layout=dotmatrixdepth],[data-layout=ringmatrix]) #ex{color:#f8fafc}
@@ -2835,7 +2815,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=warp] #ring-warp{display:block}
 [data-layout=warp] #ring circle.rb{
   stroke:color-mix(in srgb,var(--pc) 22%,rgba(255,255,255,.12));
-  stroke-width:3.8;
+  stroke-width:4.6;
 }
 [data-layout=warp] #rp{
   fill:var(--pc);fill-opacity:.07;stroke:none;
@@ -2845,7 +2825,7 @@ button.wdel svg{width:16px;height:16px}
 }
 [data-layout=warp] #ring #rf{
   stroke:var(--pc);
-  stroke-width:4.4;
+  stroke-width:5.2;
   stroke-linecap:round;
   filter:drop-shadow(0 0 11px color-mix(in srgb,var(--pc) 46%,transparent));
 }
@@ -2861,8 +2841,8 @@ button.wdel svg{width:16px;height:16px}
   stroke:color-mix(in srgb,var(--pc) 58%,#e2e8f0);
 }
 [data-layout=warp] #time{
-  font-size:clamp(2.7rem,min(18.5vw,11.8dvh,18vmin),5.9rem);
-  max-width:78%;padding:0 6px;box-sizing:border-box;text-align:center;
+  font-size:clamp(3.15rem,min(21.2vw,14dvh,20.8vmin),6.7rem);
+  max-width:80%;padding:0 6px;box-sizing:border-box;text-align:center;
   font-variant-numeric:tabular-nums;position:relative;color:#ffffff;
   text-shadow:0 2px 18px rgba(0,0,0,.92),0 0 6px rgba(0,0,0,.85);
 }
@@ -3029,8 +3009,8 @@ button.wdel svg{width:16px;height:16px}
 @media (orientation:landscape) and (max-height:520px){
   #run:not([hidden]){
     display:grid;
-    grid-template-columns:minmax(168px,.92fr) minmax(0,1.18fr);
-    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    grid-template-columns:minmax(176px,.96fr) minmax(0,1.14fr);
+    grid-template-rows:auto minmax(0,1fr) auto auto auto;
     grid-template-areas:
       "timer topbar"
       "timer excard"
@@ -3043,12 +3023,15 @@ button.wdel svg{width:16px;height:16px}
     row-gap:clamp(4px,1dvh,8px);
     padding:calc(clamp(8px,2dvh,14px) + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) calc(clamp(10px,2.2dvh,14px) + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));
   }
+  [data-layout=minimal] #run:not([hidden]){
+    grid-template-columns:minmax(220px,1.2fr) minmax(0,.9fr);
+  }
   [data-layout=minimal] #run:not([hidden]):is(.prep,.work,.rest,.done){
-    padding-top:calc(clamp(16px,3.2dvh,24px) + env(safe-area-inset-top,0px));
+    padding-top:calc(clamp(14px,2.8dvh,22px) + env(safe-area-inset-top,0px));
   }
   #run .run-topbar{grid-area:topbar;align-self:start;height:clamp(30px,9dvh,38px);min-height:clamp(30px,9dvh,38px);max-height:clamp(30px,9dvh,38px)}
   #run .run-ex-card{
-    grid-area:excard;margin:0;align-self:center;
+    grid-area:excard;margin:0;align-self:center;justify-self:center;
     height:auto;min-height:0;max-height:none;
     padding:0 4px;
   }
@@ -3075,12 +3058,22 @@ button.wdel svg{width:16px;height:16px}
   [data-layout=warp] #run #tw{
     grid-area:timer;
     margin:0;
-    width:clamp(168px,min(44vw,74dvh),322px);
-    height:clamp(168px,min(44vw,74dvh),322px);
-    min-height:clamp(168px,min(44vw,74dvh),322px);
-    max-height:clamp(168px,min(44vw,74dvh),322px);
+    width:clamp(176px,min(46vw,78dvh),336px);
+    height:clamp(176px,min(46vw,78dvh),336px);
+    min-height:clamp(176px,min(46vw,78dvh),336px);
+    max-height:clamp(176px,min(46vw,78dvh),336px);
     aspect-ratio:1;
     flex-shrink:0;
+  }
+  [data-layout=minimal] #run #tw{
+    grid-area:timer;
+    margin:0;
+    width:100%;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    aspect-ratio:auto;
+    overflow:visible;
   }
   [data-layout=bar] #run #tw{
     grid-area:timer;
@@ -3088,18 +3081,23 @@ button.wdel svg{width:16px;height:16px}
     width:min(100%,340px);height:auto;min-height:0;max-height:none;gap:10px;
   }
   [data-layout=bar] #run #pbar-wrap{width:min(100%,300px)}
-  #run #time{font-size:clamp(2.8rem,min(18vw,28dvh),6.2rem)}
+  #run #time{font-size:clamp(3.2rem,min(19vw,32dvh),7.2rem)}
+  [data-layout=minimal] #run #time{font-size:clamp(4.2rem,min(21vw,44dvh),9.6rem);line-height:.95;max-width:100%}
   [data-layout=ring] #run #time,
-  [data-layout=doublering] #run #time,
   [data-layout=combo] #run #time,
   [data-layout=colorflood] #run #time,
+  [data-layout=warp] #run #time{
+    font-size:clamp(2.9rem,min(14.5vw,22.5dvh),5.6rem);
+  }
+  [data-layout=doublering] #run #time{
+    font-size:clamp(2.55rem,min(12.5vw,19.5dvh),4.9rem);
+  }
   [data-layout=dotmatrix] #run #time,
   [data-layout=dotmatrixdepth] #run #time,
-  [data-layout=ringmatrix] #run #time,
-  [data-layout=warp] #run #time{
-    font-size:clamp(2.5rem,min(12vw,19dvh),4.9rem);
+  [data-layout=ringmatrix] #run #time{
+    font-size:clamp(2.65rem,min(13vw,20dvh),5.1rem);
   }
-  [data-layout=bar] #run #time{font-size:clamp(2.6rem,min(15vw,24dvh),5.2rem)}
+  [data-layout=bar] #run #time{font-size:clamp(2.8rem,min(16vw,26dvh),5.6rem)}
   #run .run-meta{
     --run-meta-gap:clamp(2px,.6dvh,4px);
     --run-info-fs:clamp(.8rem,min(2.6vw,4.2dvh),1.08rem);
@@ -3108,9 +3106,9 @@ button.wdel svg{width:16px;height:16px}
     --run-nx-fs:clamp(.9rem,min(3vw,4.8dvh),1.26rem);
     --run-nx-lh:1.22;
     --run-nx-mh:clamp(20px,5.6dvh,28px);
-    --run-tot-fs:clamp(.72rem,min(2.2vw,3.4dvh),.92rem);
+    --run-tot-fs:clamp(1.02rem,min(3.1vw,5.2dvh),1.32rem);
     --run-tot-lh:1.2;
-    --run-tot-mh:clamp(18px,4.6dvh,22px);
+    --run-tot-mh:clamp(24px,6.2dvh,32px);
     --run-track-mt:4px;
     --run-meta-h:calc(var(--run-info-mh) + var(--run-nx-mh) + var(--run-tot-mh) + 10px + var(--run-track-mt) + (3 * var(--run-meta-gap)) + 2px + var(--run-meta-extra));
     grid-area:meta;
@@ -7551,34 +7549,29 @@ function makeAppIconDataUrl(accent='#9B7BFF'){
     drawArcLayers(-90,98);
     drawArcLayers(90,84);
 
-    /* Main 3D brushed accent-coupled metallic bezel ring (r = 51.5) */
-    const accSheen=linGrad(g,33.58,106.42,114,48,[
-      [0,'rgba(255,255,255,0.72)'],[0.18,'rgba(255,255,255,0.34)'],[0.44,'rgba(255,255,255,0.04)'],
-      [0.68,'rgba(11,14,20,0.30)'],[0.88,'rgba(11,14,20,0.56)'],[1,'rgba(7,9,13,0.72)']
-    ]);
+    /* Main 3D brushed accent-coupled metallic bezel ring (r = 51.5) — single monotonic white -> accent -> dark arc matching hero SVG */
+    const mixRgb=(a,b,t)=>`rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
+    const accRgb=[r0,g0,b0],whtRgb=[255,255,255],drkRgb=[7,10,15];
     g.strokeStyle='rgba(12,15,21,0.82)';
     g.lineWidth=6.4;
     g.beginPath();g.arc(CX,CY,51.5,0,Math.PI*2);g.stroke();
     g.strokeStyle=rgba(0.22);
     g.lineWidth=4.8;
     g.beginPath();g.arc(CX,CY,51.5,0,Math.PI*2);g.stroke();
-    g.strokeStyle=rgba(1);
-    g.lineWidth=4.6;
-    g.beginPath();g.arc(CX,CY,51.5,135*Math.PI/180,220*Math.PI/180,true);g.stroke();
-    g.strokeStyle=accSheen;
-    g.lineWidth=4.6;
-    g.beginPath();g.arc(CX,CY,51.5,135*Math.PI/180,220*Math.PI/180,true);g.stroke();
-    const hiGrad=g.createLinearGradient(33.58,106.42,112.19,99.54);
-    hiGrad.addColorStop(0,'rgba(255,255,255,0.62)');
-    hiGrad.addColorStop(0.35,'rgba(255,255,255,0.28)');
-    hiGrad.addColorStop(0.7,'rgba(255,255,255,0.06)');
-    hiGrad.addColorStop(1,'rgba(255,255,255,0)');
-    g.strokeStyle=hiGrad;
-    g.lineWidth=4.6;
-    g.beginPath();g.arc(CX,CY,51.5,135*Math.PI/180,35*Math.PI/180,true);g.stroke();
-    g.strokeStyle=rgba(0.55);
-    g.lineWidth=1.2;
-    g.beginPath();g.arc(CX,CY,51.5,135*Math.PI/180,220*Math.PI/180,true);g.stroke();
+    const SEGS=42,A_START=135*Math.PI/180,A_SPAN=-275*Math.PI/180;
+    for(let i=0;i<SEGS;i++){
+      const t0=i/SEGS,t1=(i+1)/SEGS,tm=(t0+t1)/2;
+      const a0=A_START+A_SPAN*t0,a1=A_START+A_SPAN*Math.min(1,t1+0.008);
+      let col;
+      if(tm<0.36){col=mixRgb(whtRgb,accRgb,Math.pow(tm/0.36,0.82));}
+      else if(tm<0.48){col=mixRgb(accRgb,accRgb,0);}
+      else{col=mixRgb(accRgb,drkRgb,Math.pow((tm-0.48)/0.52,1.15)*0.80);}
+      g.lineCap=(i===0||i===SEGS-1)?'round':'butt';
+      g.strokeStyle=col;
+      g.lineWidth=4.6;
+      g.beginPath();g.arc(CX,CY,51.5,a0,a1,true);g.stroke();
+    }
+    g.lineCap='round';
 
     /* Mid titanium bevel & segmented ring (r = 44.5) */
     const platInner=linGrad(g,114,26,26,114,[
@@ -10903,24 +10896,134 @@ function renderTelemetryTicks(durSec){
   g.innerHTML=parts.join('');
 }
 const DOT_MATRIX_FONT=Object.freeze({
-  '0':['01110','10001','10011','10101','11001','10001','01110'],
-  '1':['00100','01100','00100','00100','00100','00100','01110'],
-  '2':['01110','10001','00001','00110','01000','10000','11111'],
-  '3':['11110','00001','00001','01110','00001','00001','11110'],
-  '4':['00010','00110','01010','10010','11111','00010','00010'],
-  '5':['11111','10000','11110','00001','00001','10001','01110'],
-  '6':['00110','01000','10000','11110','10001','10001','01110'],
-  '7':['11111','00001','00010','00100','01000','01000','01000'],
-  '8':['01110','10001','10001','01110','10001','10001','01110'],
-  '9':['01110','10001','10001','01111','00001','00010','01100'],
-  ':':['00','01','01','00','01','01','00']
+  '0':[
+    '0111110',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '0111110'
+  ],
+  '1':[
+    '0001100',
+    '0011100',
+    '0111100',
+    '0001100',
+    '0001100',
+    '0001100',
+    '0001100',
+    '0001100',
+    '0111111'
+  ],
+  '2':[
+    '0111110',
+    '1100011',
+    '0000011',
+    '0000110',
+    '0001100',
+    '0011000',
+    '0110000',
+    '1100011',
+    '1111111'
+  ],
+  '3':[
+    '0111110',
+    '1100011',
+    '0000011',
+    '0000110',
+    '0011110',
+    '0000011',
+    '0000011',
+    '1100011',
+    '0111110'
+  ],
+  '4':[
+    '0000110',
+    '0001110',
+    '0011110',
+    '0110110',
+    '1100110',
+    '1111111',
+    '0000110',
+    '0000110',
+    '0000110'
+  ],
+  '5':[
+    '1111111',
+    '1100000',
+    '1100000',
+    '1111110',
+    '0000011',
+    '0000011',
+    '0000011',
+    '1100011',
+    '0111110'
+  ],
+  '6':[
+    '0011110',
+    '0110000',
+    '1100000',
+    '1111110',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '0111110'
+  ],
+  '7':[
+    '1111111',
+    '1100011',
+    '0000011',
+    '0000110',
+    '0001100',
+    '0011000',
+    '0011000',
+    '0011000',
+    '0011000'
+  ],
+  '8':[
+    '0111110',
+    '1100011',
+    '1100011',
+    '1100011',
+    '0111110',
+    '1100011',
+    '1100011',
+    '1100011',
+    '0111110'
+  ],
+  '9':[
+    '0111110',
+    '1100011',
+    '1100011',
+    '1100011',
+    '0111111',
+    '0000011',
+    '0000110',
+    '0001100',
+    '0111000'
+  ],
+  ':':[
+    '00',
+    '00',
+    '11',
+    '11',
+    '00',
+    '11',
+    '11',
+    '00',
+    '00'
+  ]
 });
 function isDotMatrixLayout(lay){
   return lay==='dotmatrix'||lay==='dotmatrixdepth'||lay==='ringmatrix';
 }
 function renderDotMatrixTime(text){
   const str=String(text||'0:00');
-  const pitch=10,r=3.75,gap=5,rows=7;
+  const pitch=8,r=3.25,gap=5,rows=9;
   let x=2;
   const parts=[];
   for(let ci=0;ci<str.length;ci++){
@@ -11931,28 +12034,28 @@ const ACH_CREST_IMAGES={
 // Exact 512x512 ribbon/plaque geometry. For curved ribbons, yMid is the true curve midpoint (ctrlY = 2*yMid - ye).
 // bakedDe=true ONLY for the 2 legacy assets that still have German stamped into the image (opaque beveled cover plate used on non-de locales).
 const ACH_CREST_BANNERS={
-  sess_1:    {kind:'curved',x0:124,x1:388,ye:410,yMid:428,ink:'#24150a',fs:26,bakedDe:false,metal:'bronze'},
-  sess_10:   {kind:'curved',x0:112,x1:400,ye:378,yMid:362,ink:'#131820',fs:25,bakedDe:false,metal:'silver',clipH:50,maxFrac:0.86,ls:1.1},
-  sess_50:   {kind:'curved',x0:128,x1:384,ye:410,yMid:424,ink:'#231707',fs:26,bakedDe:false,metal:'gold'},
+  sess_1:    {kind:'curved',x0:124,x1:388,ye:406,yMid:428,ink:'#24150a',fs:26,bakedDe:false,metal:'bronze',clipH:48},
+  sess_10:   {kind:'curved',x0:112,x1:400,ye:377,yMid:362,ink:'#131820',fs:25,bakedDe:false,metal:'silver',clipH:50,maxFrac:0.86,ls:1.1},
+  sess_50:   {kind:'curved',x0:128,x1:384,ye:403,yMid:424,ink:'#231707',fs:26,bakedDe:false,metal:'gold',clipH:48},
   sess_100:  {kind:'flat',  x:108,y:314,w:296,h:84,      ink:'#12161d',fs:30,bakedDe:true, metal:'platinum',rx:10},
-  streak_3:  {kind:'curved',x0:112,x1:400,ye:386,yMid:368,ink:'#24150a',fs:26,bakedDe:false,metal:'bronze',clipH:56,maxFrac:0.86,ls:1.1},
-  streak_7:  {kind:'curved',x0:124,x1:388,ye:395,yMid:382,ink:'#131820',fs:25,bakedDe:false,metal:'silver',clipH:46,maxFrac:0.86,ls:1.0},
-  streak_30: {kind:'curved',x0:116,x1:396,ye:403,yMid:421,ink:'#231707',fs:25,bakedDe:false,metal:'gold',  clipH:44,maxFrac:0.86,ls:1.0},
+  streak_3:  {kind:'curved',x0:112,x1:400,ye:386,yMid:368,ink:'#24150a',fs:26,bakedDe:false,metal:'bronze',clipH:52,maxFrac:0.86,ls:1.1},
+  streak_7:  {kind:'curved',x0:124,x1:388,ye:396,yMid:383,ink:'#131820',fs:25,bakedDe:false,metal:'silver',clipH:48,maxFrac:0.86,ls:1.0},
+  streak_30: {kind:'curved',x0:116,x1:396,ye:404,yMid:421,ink:'#231707',fs:25,bakedDe:false,metal:'gold',  clipH:46,maxFrac:0.86,ls:1.0},
   min_60:    {kind:'curved',x0:112,x1:400,ye:391,yMid:366,ink:'#24150a',fs:26,bakedDe:true, metal:'bronze',sw:54},
-  min_300:   {kind:'curved',x0:128,x1:384,ye:418,yMid:430,ink:'#131820',fs:26,bakedDe:false,metal:'silver'},
-  min_1500:  {kind:'curved',x0:126,x1:386,ye:414,yMid:428,ink:'#231707',fs:25,bakedDe:false,metal:'gold'},
+  min_300:   {kind:'curved',x0:128,x1:384,ye:409,yMid:430,ink:'#131820',fs:26,bakedDe:false,metal:'silver',clipH:44},
+  min_1500:  {kind:'curved',x0:126,x1:386,ye:407,yMid:428,ink:'#231707',fs:25,bakedDe:false,metal:'gold',clipH:46},
   modes_2:   {kind:'flat',  x:122,y:302,w:268,h:64,      ink:'#24150a',fs:28,bakedDe:false,metal:'bronze'},
   modes_3:   {kind:'flat',  x:128,y:329,w:256,h:64,      ink:'#131820',fs:26,bakedDe:false,metal:'silver'},
-  sec_early: {kind:'curved',x0:130,x1:382,ye:376,yMid:363,ink:'#231707',fs:25,bakedDe:false,metal:'gold'},
+  sec_early: {kind:'curved',x0:130,x1:382,ye:375,yMid:363,ink:'#231707',fs:25,bakedDe:false,metal:'gold',clipH:46},
   sec_double:{kind:'flat',  x:126,y:333,w:260,h:68,      ink:'#12161d',fs:25,bakedDe:false,metal:'platinum'},
-  early_quit:  {kind:'curved',x0:124,x1:388,ye:410,yMid:428,ink:'#24150a',fs:25,bakedDe:false,metal:'bronze'},
-  lightweight: {kind:'curved',x0:124,x1:388,ye:410,yMid:428,ink:'#24150a',fs:24,bakedDe:false,metal:'bronze'},
-  heavyweight: {kind:'curved',x0:116,x1:396,ye:403,yMid:421,ink:'#231707',fs:24,bakedDe:false,metal:'gold',  clipH:44,maxFrac:0.86,ls:1.0},
-  bar_duty:    {kind:'curved',x0:124,x1:388,ye:395,yMid:382,ink:'#131820',fs:24,bakedDe:false,metal:'silver',clipH:46,maxFrac:0.86,ls:1.0},
-  rope_rhythm: {kind:'curved',x0:124,x1:388,ye:395,yMid:382,ink:'#131820',fs:24,bakedDe:false,metal:'silver',clipH:46,maxFrac:0.86,ls:1.0},
-  db_commuter: {kind:'curved',x0:124,x1:388,ye:395,yMid:382,ink:'#131820',fs:24,bakedDe:false,metal:'silver',clipH:46,maxFrac:0.86,ls:1.0},
-  mixed_bag:   {kind:'curved',x0:124,x1:388,ye:410,yMid:428,ink:'#24150a',fs:25,bakedDe:false,metal:'bronze'},
-  iron_streak: {kind:'curved',x0:116,x1:396,ye:403,yMid:421,ink:'#231707',fs:24,bakedDe:false,metal:'gold',  clipH:44,maxFrac:0.86,ls:1.0}
+  early_quit:  {kind:'curved',x0:124,x1:388,ye:406,yMid:428,ink:'#24150a',fs:25,bakedDe:false,metal:'bronze',clipH:48},
+  lightweight: {kind:'curved',x0:124,x1:388,ye:406,yMid:428,ink:'#24150a',fs:24,bakedDe:false,metal:'bronze',clipH:48},
+  heavyweight: {kind:'curved',x0:116,x1:396,ye:404,yMid:421,ink:'#231707',fs:24,bakedDe:false,metal:'gold',  clipH:46,maxFrac:0.86,ls:1.0},
+  bar_duty:    {kind:'curved',x0:124,x1:388,ye:396,yMid:383,ink:'#131820',fs:24,bakedDe:false,metal:'silver',clipH:48,maxFrac:0.86,ls:1.0},
+  rope_rhythm: {kind:'curved',x0:124,x1:388,ye:396,yMid:383,ink:'#131820',fs:24,bakedDe:false,metal:'silver',clipH:48,maxFrac:0.86,ls:1.0},
+  db_commuter: {kind:'curved',x0:124,x1:388,ye:396,yMid:383,ink:'#131820',fs:24,bakedDe:false,metal:'silver',clipH:48,maxFrac:0.86,ls:1.0},
+  mixed_bag:   {kind:'curved',x0:124,x1:388,ye:406,yMid:428,ink:'#24150a',fs:25,bakedDe:false,metal:'bronze',clipH:48},
+  iron_streak: {kind:'curved',x0:116,x1:396,ye:404,yMid:421,ink:'#231707',fs:24,bakedDe:false,metal:'gold',  clipH:46,maxFrac:0.86,ls:1.0}
 };
 function bannerMetalGrad(gid,metal){
   if(metal==='gold')return `<linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7c6c46"/><stop offset="22%" stop-color="#b49e6b"/><stop offset="50%" stop-color="#d8c89e"/><stop offset="78%" stop-color="#ab9562"/><stop offset="100%" stop-color="#6e5f3d"/></linearGradient>`;
@@ -12145,7 +12248,7 @@ function getAchievementCrestSvg(def,unlocked,sizePx=96,scope='grid'){
     </g>`;
   };
 
-  const bottomBanner=(y=74,hasMicro=true)=>{
+  const bottomBanner=(y=74,hasMicro=false)=>{
     const plaque=hasMicro
       ?`<path d="M41 ${y+16} H79 L75 ${y+26} H45 Z" fill="url(#${gId}-core)" stroke="url(#${gId}-rim)" stroke-width="1.2"/>
         ${showMicroBrand?`<text x="60" y="${y+23.2}" text-anchor="middle" font-family="Space Grotesk,system-ui,sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.9" fill="${unlocked?pal.bevel:'#94a3b8'}" fill-opacity="${unlocked?'.82':'.55'}">EMOM PRO</text>`:`<line x1="50" y1="${y+21}" x2="70" y2="${y+21}" stroke="url(#${gId}-metal)" stroke-opacity=".5" stroke-width="1.2"/>`}`
@@ -12189,7 +12292,7 @@ function getAchievementCrestSvg(def,unlocked,sizePx=96,scope='grid'){
       <path d="M31.5 23.8 L60 13.8 L78 20 L31.5 55 Z" fill="#ffffff" fill-opacity="${unlocked?'.07':'.03'}"/>
       ${rivet(40,26.5,1.6)}${rivet(80,26.5,1.6)}${rivet(60,15.5,1.7)}
       ${isGoldPlus?`<path d="M47 71 L48.3 73.8 L51.3 74.1 L49 76.1 L49.6 79 L47 77.5 L44.4 79 L45 76.1 L42.7 74.1 L45.7 73.8 Z M60 69.5 L61.5 72.7 L65 73.1 L62.3 75.4 L63 78.8 L60 77 L57 78.8 L57.7 75.4 L55 73.1 L58.5 72.7 Z M73 71 L74.3 73.8 L77.3 74.1 L75 76.1 L75.6 79 L73 77.5 L70.4 79 L71 76.1 L68.7 74.1 L71.7 73.8 Z" fill="url(#${gId}-metal)"/>`:''}
-      ${bottomBanner(77,true)}`;
+      ${bottomBanner(77,false)}`;
 
     if(id==='sess_1'){
       emblem=`
@@ -12240,7 +12343,7 @@ function getAchievementCrestSvg(def,unlocked,sizePx=96,scope='grid'){
       <polygon points="60,18 86.5,33.8 86.5,67.2 60,83 33.5,67.2 33.5,33.8" fill="url(#${gId}-vig)" stroke="${unlocked?pal.bevel:'#94a3b8'}" stroke-opacity="${unlocked?pal.bevelOp:'.18'}" stroke-width="1.15"/>
       <path d="M30 32.5 L60 15 L80 26.8 L30 57 Z" fill="#ffffff" fill-opacity="${unlocked?'.06':'.025'}"/>
       ${rivet(60,14.5,1.6)}${rivet(32,33,1.35)}${rivet(88,33,1.35)}
-      ${bottomBanner(76,true)}`;
+      ${bottomBanner(76,false)}`;
 
     if(id==='streak_3'){
       emblem=`
@@ -12294,7 +12397,7 @@ function getAchievementCrestSvg(def,unlocked,sizePx=96,scope='grid'){
       <circle cx="60" cy="51" r="27" fill="url(#${gId}-vig)" stroke="${unlocked?pal.bevel:'#94a3b8'}" stroke-opacity="${unlocked?pal.bevelOp:'.20'}" stroke-width="1.2"/>
       ${isSilverPlus?wingPair(49,0.92):''}
       ${laurelPair(50)}
-      ${bottomBanner(76,true)}`;
+      ${bottomBanner(76,false)}`;
 
     if(id==='min_60'){
       emblem=`
@@ -12329,7 +12432,7 @@ function getAchievementCrestSvg(def,unlocked,sizePx=96,scope='grid'){
       <polygon points="60,19 91,51 60,83 29,51" fill="url(#${gId}-vig)" stroke="${unlocked?pal.bevel:'#94a3b8'}" stroke-opacity="${unlocked?pal.bevelOp:'.20'}" stroke-width="1.15"/>
       ${isSilverPlus?wingPair(50,0.88):''}
       ${rivet(60,14,1.9)}${rivet(96,51,1.9)}${rivet(24,51,1.9)}${rivet(32,25,1.6)}${rivet(88,25,1.6)}
-      ${bottomBanner(76,true)}`;
+      ${bottomBanner(76,false)}`;
 
     if(id==='modes_2'){
       emblem=`
@@ -13386,8 +13489,7 @@ function renderAchievementsCard(now=Date.now()){
     <div class="ach-sec-hd"><span>${esc(t('ach.activeChallenges'))}</span><span>${esc(t('ach.localTime'))}</span></div>
     <div class="ach-ch-list">${chHtml}</div>
     <div class="ach-sec-hd"><span>${esc(t('ach.badges'))}</span><span>${unlockedCount} / ${totalCount}</span></div>
-    <div class="ach-grid">${itemsHtml}</div>
-    <div class="ach-card-brand-wrap" aria-hidden="true"><div class="emom-logo-lockup"><span class="emom-logo-main">EMOM</span><span class="pro-badge">PRO</span></div></div>`;
+    <div class="ach-grid">${itemsHtml}</div>`;
 }
 function fmtHistoryDate(iso){
   const d=new Date(iso);
