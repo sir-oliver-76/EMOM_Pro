@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.4';
+const CACHE_NAME = 'emom-pro-static-v0.9.5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -29,7 +29,15 @@ const STATIC_ASSETS = [
   '/assets/badges/abwechslung_bronze.webp',
   '/assets/badges/allrounder_silber.webp',
   '/assets/badges/fruehaufsteher_gold.webp',
-  '/assets/badges/doppelschicht_platin.webp'
+  '/assets/badges/doppelschicht_platin.webp',
+  '/assets/badges/abbruch_bronze.webp',
+  '/assets/badges/federgewicht_bronze.webp',
+  '/assets/badges/schwergewicht_gold.webp',
+  '/assets/badges/stangendienst_silber.webp',
+  '/assets/badges/seil_takt_silber.webp',
+  '/assets/badges/kurzhantel_pendler_silber.webp',
+  '/assets/badges/gemischte_tuete_bronze.webp',
+  '/assets/badges/eiserne_serie_gold.webp'
 ];
 
 self.addEventListener('install', (event) => {

@@ -416,7 +416,8 @@
       "milestones": "Milestones",
       "consistency": "Consistency",
       "volume": "Volume & Time",
-      "modes": "Modes & Variety"
+      "modes": "Modes & Variety",
+      "style": "Style & Wit"
     },
     "ch": {
       "weekKind": "Weekly Challenge",
@@ -511,6 +512,54 @@
         "desc": "2 app workouts on the same day",
         "descDone": "Completed 2 app workouts in one day",
         "banner": "DOUBLE SHIFT"
+      },
+      "early_quit": {
+        "title": "Early Exit",
+        "desc": "Stop 1 workout before the bell",
+        "descDone": "Called it early once — at least you were honest.",
+        "banner": "EARLY EXIT"
+      },
+      "lightweight": {
+        "title": "Featherweight",
+        "desc": "5 sessions focused on Level 1 basics",
+        "descDone": "5× clean fundamentals, zero ego.",
+        "banner": "FEATHER"
+      },
+      "heavyweight": {
+        "title": "Heavyweight",
+        "desc": "5 sessions with Level 3–4 moves",
+        "descDone": "5× took the heavy road and finished.",
+        "banner": "HEAVYWEIGHT"
+      },
+      "bar_duty": {
+        "title": "Bar Duty",
+        "desc": "5 sessions with pull-up bar moves",
+        "descDone": "5× showed up to the bar and held on.",
+        "banner": "BAR DUTY"
+      },
+      "rope_rhythm": {
+        "title": "Rope Rhythm",
+        "desc": "3 sessions with Jump Rope / Double-Unders",
+        "descDone": "3× skipped through — calves send regards.",
+        "banner": "ROPE RHYTHM"
+      },
+      "db_commuter": {
+        "title": "Dumbbell Commuter",
+        "desc": "5 sessions with dumbbell exercises",
+        "descDone": "5× commuted iron back and forth.",
+        "banner": "DB COMMUTER"
+      },
+      "mixed_bag": {
+        "title": "Mixed Bag",
+        "desc": "1 session with 3+ movement patterns",
+        "descDone": "Everything in the bag — balanced chaos.",
+        "banner": "MIXED BAG"
+      },
+      "iron_streak": {
+        "title": "Iron Streak",
+        "desc": "Hit a 14-day streak without breaking",
+        "descDone": "14 straight days, zero excuses.",
+        "banner": "14 DAY STREAK"
       }
     },
     "status": "Status",
@@ -664,6 +713,9 @@
     "ring": "Ring",
     "ringSub": "Dark with glow ring",
     "ringShort": "Ring",
+    "doublering": "Double Ring",
+    "doubleringSub": "Inner ring tracks total time left",
+    "doubleringShort": "Double Ring",
     "combo": "Color + Ring",
     "comboSub": "Full color with glow ring",
     "comboShort": "Full + Ring",
@@ -821,7 +873,9 @@
     "db_lateral_raise": "Raise slightly bent arms out to shoulder height and lower smoothly",
     "db_lunges": "Hold dumbbells steady at sides, stay tall and lower back knee smoothly",
     "db_russian_twist": "Hold dumbbell close to chest and rotate with control side to side",
-    "db_thrusters": "Drive fluidly from a deep squat straight into an overhead press"
+    "db_thrusters": "Drive fluidly from a deep squat straight into an overhead press",
+    "jump_rope": "Keep elbows tucked, turn softly from the wrists and land light",
+    "double_unders": "Jump tall and calm, flicking the rope twice cleanly from the wrists"
   },
   "ex": {
     "wall_pushups": "Wall Push-ups",
@@ -838,7 +892,9 @@
     "db_deadlift": "Dumbbell Deadlift",
     "db_curls": "Dumbbell Curls",
     "db_lateral_raise": "Dumbbell Lateral Raise",
-    "db_lunges": "Dumbbell Lunges"
+    "db_lunges": "Dumbbell Lunges",
+    "jump_rope": "Jump Rope",
+    "double_unders": "Double-Unders"
   },
   "qpre": {
     "shoulder_bar": {

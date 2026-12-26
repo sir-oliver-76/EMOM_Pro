@@ -416,7 +416,8 @@
       "milestones": "Meilensteine",
       "consistency": "Konstanz",
       "volume": "Dauer & Volumen",
-      "modes": "Besonderes & Modi"
+      "modes": "Besonderes & Modi",
+      "style": "Stil & Humor"
     },
     "ch": {
       "weekKind": "Wochen-Challenge",
@@ -511,6 +512,54 @@
         "desc": "2 App-Workouts am selben Kalendertag",
         "descDone": "2 App-Workouts an einem Tag beendet",
         "banner": "DOPPELSCHICHT"
+      },
+      "early_quit": {
+        "title": "Frühzeitig abgebrochen",
+        "desc": "1 Workout vor dem Ende stoppen",
+        "descDone": "Mal früher Schluss gemacht – Mut zur Lücke.",
+        "banner": "ABBRUCH"
+      },
+      "lightweight": {
+        "title": "Federgewicht",
+        "desc": "5 Einheiten mit Fokus auf Level-1-Basis",
+        "descDone": "5× solide Basis statt Ego-Lifting.",
+        "banner": "FEDERGEWICHT"
+      },
+      "heavyweight": {
+        "title": "Schwergewicht",
+        "desc": "5 Einheiten mit Level-3- oder Level-4-Übungen",
+        "descDone": "5× ordentlich Gegenwind durchgezogen.",
+        "banner": "SCHWERGEWICHT"
+      },
+      "bar_duty": {
+        "title": "Stangendienst",
+        "desc": "5 Einheiten an der Klimmzugstange",
+        "descDone": "5× an der Stange gehangen statt vorbeigelaufen.",
+        "banner": "STANGENDIENST"
+      },
+      "rope_rhythm": {
+        "title": "Seilspringer-Takt",
+        "desc": "3 Einheiten mit Seilspringen / Double-Unders",
+        "descDone": "3× durchgesprungen – Waden grüßen freundlich.",
+        "banner": "SEIL-TAKT"
+      },
+      "db_commuter": {
+        "title": "Kurzhantel-Pendler",
+        "desc": "5 Einheiten mit Kurzhantel-Übungen",
+        "descDone": "5× Eisen durchs Wohnzimmer gependelt.",
+        "banner": "KH-PENDLER"
+      },
+      "mixed_bag": {
+        "title": "Gemischte Tüte",
+        "desc": "1 Einheit mit mind. 3 Bewegungsmustern",
+        "descDone": "Alles drin – bunt gemischt durchgezogen.",
+        "banner": "GEMISCHT"
+      },
+      "iron_streak": {
+        "title": "Eiserne Serie",
+        "desc": "14 Tage Streak am Stück erreichen",
+        "descDone": "14 Tage ohne Ausrede durchgezogen.",
+        "banner": "14 TAGE SERIE"
       }
     },
     "status": "Status",
@@ -664,6 +713,9 @@
     "ring": "Ring",
     "ringSub": "Dunkel mit Leuchtring",
     "ringShort": "Ring",
+    "doublering": "Doppelring",
+    "doubleringSub": "Kreis im Kreis: Phase & Gesamtzeit",
+    "doubleringShort": "Doppelring",
     "combo": "Farbe + Ring",
     "comboSub": "Farbfläche mit Leuchtring",
     "comboShort": "Voll + Ring",
@@ -821,7 +873,9 @@
     "db_lateral_raise": "Arme leicht gebeugt seitlich bis Schulterhöhe anheben, ruhig ablassen",
     "db_lunges": "Hanteln seitlich ruhig tragen, aufrecht bleiben und Knie kontrolliert senken",
     "db_russian_twist": "Hantel eng vor der Brust halten und kontrolliert zu beiden Seiten rotieren",
-    "db_thrusters": "Aus der tiefen Kniebeuge flüssig mit Hüftimpuls über Kopf drücken"
+    "db_thrusters": "Aus der tiefen Kniebeuge flüssig mit Hüftimpuls über Kopf drücken",
+    "jump_rope": "Ellbogen eng am Körper, locker aus dem Handgelenk drehen und weich landen",
+    "double_unders": "Ruhig und aufrecht springen, Seil zweimal zügig aus dem Handgelenk schlagen"
   },
   "ex": {
     "wall_pushups": "Wand-Liegestütze",
@@ -838,7 +892,9 @@
     "db_deadlift": "Kurzhantel Kreuzheben",
     "db_curls": "Kurzhantel Curls",
     "db_lateral_raise": "Kurzhantel Seitheben",
-    "db_lunges": "Kurzhantel Ausfallschritte"
+    "db_lunges": "Kurzhantel Ausfallschritte",
+    "jump_rope": "Seilspringen",
+    "double_unders": "Double-Unders"
   },
   "qpre": {
     "shoulder_bar": {
