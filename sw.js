@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   '/src/i18n/index.js',
   '/src/i18n/de.json',
   '/src/i18n/en.json',
+  '/assets/bg/gym_carbon_bg.jpeg',
   '/assets/ranks/rank_0_einsteiger.webp',
   '/assets/ranks/rank_1_taktgeber.webp',
   '/assets/ranks/rank_2_maschine.webp',

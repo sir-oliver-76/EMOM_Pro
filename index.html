@@ -28,6 +28,7 @@
   --accent-soft:rgba(139,112,224,.14);
   --ring-glow:rgba(139,112,224,.30);
   --acc:var(--accent);
+  --acc-rgb:139,112,224;
   --acc2:#6649B8;
   --acc-ink:var(--acc);
   --on:#ffffff;
@@ -60,6 +61,7 @@
   --accent-soft:rgba(139,112,224,.14);
   --ring-glow:rgba(139,112,224,.30);
   --acc:var(--accent);
+  --acc-rgb:139,112,224;
   --acc2:#6649B8;
   --on:#ffffff;
 }
@@ -76,6 +78,7 @@
   --accent-soft:rgba(212,74,74,.14);
   --ring-glow:rgba(212,74,74,.34);
   --acc:var(--accent);
+  --acc-rgb:212,74,74;
   --acc2:#A63535;
   --on:#ffffff;
 }
@@ -92,6 +95,7 @@
   --accent-soft:rgba(58,159,208,.14);
   --ring-glow:rgba(58,159,208,.32);
   --acc:var(--accent);
+  --acc-rgb:58,159,208;
   --acc2:#1F7AA8;
   --on:#ffffff;
 }
@@ -108,6 +112,7 @@
   --accent-soft:rgba(212,144,34,.14);
   --ring-glow:rgba(212,144,34,.32);
   --acc:var(--accent);
+  --acc-rgb:212,144,34;
   --acc2:#B57214;
   --on:#111111;
 }
@@ -124,6 +129,7 @@
   --accent-soft:rgba(140,184,62,.14);
   --ring-glow:rgba(140,184,62,.32);
   --acc:var(--accent);
+  --acc-rgb:140,184,62;
   --acc2:#638A24;
   --on:#111111;
 }
@@ -138,6 +144,7 @@
   --accent:#7F63D8;
   --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);
   --acc:var(--accent);
+  --acc-rgb:127,99,216;
   --acc-ink:color-mix(in srgb,var(--accent) 76%,#0f172a);
   --ring-glow:color-mix(in srgb,var(--accent) 28%,transparent);
   --fg:var(--text);
@@ -239,6 +246,8 @@ button,input,select,textarea{
 html[data-up] :is(body,button,input,select,label,option,summary){text-transform:uppercase}
 
 main#setup{
+  position:relative;
+  z-index:1;
   flex:1 0 auto;
   width:100%;
   margin:0;
@@ -246,30 +255,12 @@ main#setup{
   overscroll-behavior-y:auto;
   touch-action:pan-y;
   padding:calc(var(--nav-h) + env(safe-area-inset-top,0px)) max(calc(16px + env(safe-area-inset-right,0px)),calc(50% - 304px)) calc(20px + env(safe-area-inset-bottom,0px)) max(calc(16px + env(safe-area-inset-left,0px)),calc(50% - 304px));
-  background-color:var(--bg);
-  background-image:
-    radial-gradient(125% 58% at 50% 0%,color-mix(in srgb,var(--acc) 17%,transparent),transparent 58%),
-    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px),
-    repeating-linear-gradient(45deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px);
+  background:transparent;
 }
 :root[data-theme="light"] main#setup{
   position:relative;
-  background:
-    radial-gradient(115% 44% at 50% 0%,color-mix(in srgb,var(--acc) 22%,var(--bg)) 0%,color-mix(in srgb,var(--acc) 9%,var(--bg)) 34%,var(--bg) 68%),
-    linear-gradient(180deg,color-mix(in srgb,var(--acc) 12%,var(--bg)) 0%,var(--bg) 48%);
-}
-:root[data-theme="light"] main#setup::before{
-  content:"";
-  position:absolute;
-  top:0;left:0;right:0;
-  height:320px;
-  pointer-events:none;
-  z-index:0;
-  border-top:1px solid color-mix(in srgb,var(--acc) 24%,rgba(255,255,255,.65));
-  background:
-    radial-gradient(ellipse 95% 80% at 50% -18%,color-mix(in srgb,var(--acc) 28%,transparent) 0%,color-mix(in srgb,var(--acc) 10%,transparent) 48%,transparent 78%),
-    radial-gradient(circle 165px at calc(100% - 76px) 154px,color-mix(in srgb,var(--acc) 16%,transparent) 0%,transparent 74%),
-    linear-gradient(180deg,rgba(255,255,255,.32) 0%,color-mix(in srgb,var(--acc) 5%,transparent) 46%,transparent 100%);
+  z-index:1;
+  background:transparent;
 }
 :root[data-theme="light"] main#setup > *{
   position:relative;
@@ -290,23 +281,24 @@ main#setup{
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
   background:var(--bg);
   background-color:var(--bg);
+  background-image:none;
   opacity:1;
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
   mask-image:none;
   -webkit-mask-image:none;
   border:0;
-  border-bottom:1px solid var(--border);
-  box-shadow:0 4px 16px rgba(0,0,0,.22);
+  border-bottom:1px solid rgba(var(--acc-rgb),.12);
+  box-shadow:0 4px 16px rgba(0,0,0,.28);
   transform:translateZ(0);
   -webkit-transform:translateZ(0);
 }
 :root[data-theme="light"] #nav{
   background:#e6e9ef;
   background-color:#e6e9ef;
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--acc) 11%,#e6e9ef) 0%,#e6e9ef 100%);
-  border-bottom:1px solid color-mix(in srgb,var(--acc) 16%,var(--border));
-  box-shadow:0 4px 16px color-mix(in srgb,var(--acc) 7%,rgba(15,23,42,.06));
+  background-image:none;
+  border-bottom:1px solid rgba(var(--acc-rgb),.14);
+  box-shadow:0 4px 16px rgba(15,23,42,.06);
 }
 @media all and (display-mode:standalone){
   html,body{background:var(--bg);background-color:var(--bg);}
@@ -375,7 +367,130 @@ main#setup{
 }
 #nav button.on::after{transform:translateX(-50%) scaleX(1)}
 
-/* Hero Banner – komplett offen & rahmenlos direkt auf dem Seitenverlauf */
+/* Vollflächiger, ruhiger Bild-Hintergrund mit dynamischer Akzentfärbung (alle Tabs, GPU-schonend) */
+.app-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  isolation:isolate;
+  transform:translateZ(0);
+  -webkit-transform:translateZ(0);
+  contain:layout paint style;
+  background-color:var(--bg);
+}
+/* Basisbild neutral in Graustufen – Carbon & dunkle Flächen bleiben ruhig */
+.app-bg-photo{
+  position:absolute;
+  inset:0;
+  background-color:#0b0c0e;
+  background-image:url('/assets/bg/gym_carbon_bg.jpeg');
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:cover;
+  filter:grayscale(1) contrast(1.05) brightness(.90);
+  -webkit-filter:grayscale(1) contrast(1.05) brightness(.90);
+  transform:translateZ(0);
+  -webkit-transform:translateZ(0);
+}
+/* Dynamischer Farblayer: färbt Lichtkanten & Highlights live nach var(--accent) */
+.app-bg-tint{
+  position:absolute;
+  inset:0;
+  background-color:var(--accent);
+  mix-blend-mode:color;
+  opacity:.55;
+  pointer-events:none;
+}
+/* Dezente dunkle Vignette & weicher vertikaler Verlauf für maximalen Kontrast */
+.app-bg-vignette{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(118% 86% at 50% 34%,rgba(8,10,14,.14) 0%,rgba(8,10,14,.48) 70%,rgba(6,8,11,.80) 100%),
+    linear-gradient(180deg,rgba(11,12,14,.38) 0%,rgba(11,12,14,.48) 42%,rgba(11,12,14,.78) 76%,rgba(11,12,14,.92) 100%);
+}
+/* Light-Theme Harmonisierung (hell, ruhig & kontrastreich) */
+:root[data-theme="light"] .app-backdrop{
+  background-color:var(--bg);
+}
+:root[data-theme="light"] .app-bg-photo{
+  background-color:#e6e9ef;
+  filter:grayscale(1) contrast(.96) brightness(1.08);
+  -webkit-filter:grayscale(1) contrast(.96) brightness(1.08);
+  opacity:.16;
+}
+:root[data-theme="light"] .app-bg-tint{
+  background-color:var(--accent);
+  mix-blend-mode:color;
+  opacity:.36;
+}
+:root[data-theme="light"] .app-bg-vignette{
+  background-image:
+    linear-gradient(180deg,rgba(230,233,239,.68) 0%,rgba(230,233,239,.82) 52%,rgba(230,233,239,.94) 100%);
+}
+
+/* Training-Hero Wrapper – nahtlos & kantenfrei auf dem globalen Hintergrund */
+.training-hero,
+.hero-container{
+  position:relative;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  margin:0;
+  padding:2px 0 8px;
+}
+.training-hero .gam-bar,
+.hero-container .gam-bar{
+  background:rgba(15,17,23,.76);
+  border:1px solid rgba(var(--acc-rgb),.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.07),
+    0 8px 22px rgba(0,0,0,.32);
+}
+.training-hero .hero,
+.hero-container .hero{
+  margin-bottom:0;
+  padding-bottom:6px;
+}
+.training-hero .hero-title,
+.hero-container .hero-title{
+  text-shadow:0 4px 22px rgba(0,0,0,.58),0 1px 2px rgba(0,0,0,.74);
+}
+.training-hero .hero-sub,
+.hero-container .hero-sub{
+  text-shadow:0 2px 10px rgba(0,0,0,.52);
+}
+.training-hero .hero-desc,
+.hero-container .hero-desc{
+  color:color-mix(in srgb,var(--fg) 76%,var(--mut));
+  text-shadow:0 1px 8px rgba(0,0,0,.54);
+}
+:root[data-theme="light"] .training-hero .gam-bar,
+:root[data-theme="light"] .hero-container .gam-bar{
+  background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(241,245,249,.72));
+  border-color:rgba(var(--acc-rgb),.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(15,23,42,.06);
+}
+:root[data-theme="light"] .training-hero .hero-title,
+:root[data-theme="light"] .hero-container .hero-title{
+  text-shadow:none;
+}
+:root[data-theme="light"] .training-hero .hero-sub,
+:root[data-theme="light"] .hero-container .hero-sub,
+:root[data-theme="light"] .training-hero .hero-desc,
+:root[data-theme="light"] .hero-container .hero-desc{
+  text-shadow:none;
+  color:var(--mut);
+}
+:root[data-theme="light"] .training-hero .hero-sub,
+:root[data-theme="light"] .hero-container .hero-sub{
+  color:var(--acc-ink);
+}
+
+/* Hero Banner – komplett offen & rahmenlos direkt auf der Kulisse */
 .hero{
   position:relative;
   overflow:visible;
@@ -6158,6 +6273,12 @@ body.emom-modal-open{
 </div>
 <div id="splash"><div class="splash-stage"><div class="vig"></div><div class="rings"></div><svg id="sring" viewBox="0 0 100 100" aria-hidden="true"><circle class="srb" cx="50" cy="50" r="46"/><circle class="srf" id="srf" cx="50" cy="50" r="46"/></svg><div class="sg" id="g2">60</div><div class="sg" id="g1">60</div><div class="sn" id="sn">60</div><div id="ssub">EVERY MINUTE ON THE MINUTE</div></div></div>
 
+<div id="app-bg" class="app-backdrop" aria-hidden="true">
+  <div class="app-bg-photo"></div>
+  <div class="app-bg-tint"></div>
+  <div class="app-bg-vignette"></div>
+</div>
+
 <nav id="nav" aria-label="Hauptmenü" data-i18n-aria="nav.menu">
   <div class="nav-in">
     <button data-view="train" class="on" aria-current="page">
@@ -6178,8 +6299,9 @@ body.emom-modal-open{
 <main id="setup">
 
   <div id="v-train">
-    <section id="gam-bar" class="gam-bar" aria-label="Trainingsstatus" data-i18n-aria="train.statusAria"></section>
-    <header class="hero">
+    <div class="training-hero hero-container">
+      <section id="gam-bar" class="gam-bar" aria-label="Trainingsstatus" data-i18n-aria="train.statusAria"></section>
+      <header class="hero">
       <div class="hero-txt">
         <div class="hero-brand">
           <h1 class="hero-title">EMOM</h1>
@@ -6573,7 +6695,8 @@ body.emom-modal-open{
           </g>
         </svg>
       </div>
-    </header>
+      </header>
+    </div>
 
     <div id="gen-wrap"></div>
     <div id="qpre-wrap"></div>
@@ -15794,8 +15917,12 @@ function applyTheme(){
   r.dataset.standalone=isAppStandalone()?'1':'0';
 
   const customAcc=normHex6(cfg.acc);
-  const effAcc=customAcc||preset.acc;
+  const effPresetAcc=resolved==='light'?'#7F63D8':preset.acc;
+  const effAcc=customAcc||effPresetAcc;
   const effLum=lum(effAcc);
+  const effRgbHex=normHex6(effAcc)||'#8B70E0';
+  const effRgbInt=parseInt(effRgbHex.slice(1),16);
+  st.setProperty('--acc-rgb',((effRgbInt>>16)&255)+','+((effRgbInt>>8)&255)+','+(effRgbInt&255));
   if(customAcc){
     const onCol=onc(customAcc);
     const accInk=resolved==='light'
