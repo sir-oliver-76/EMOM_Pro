@@ -2168,8 +2168,8 @@ button.wdel svg{width:16px;height:16px}
 #run.is-paused{--pc:var(--acc);--pc-rgb:var(--accent-rgb)}
 .run-bg-photo,.run-bg-tint{display:none}
 /* Kein Bild-Hintergrund bei den Layouts „Ring“ (ring) und „Vollfarbe“ (classic) – reine Phasenfarbe */
-:is([data-layout=classic],[data-layout=ring]) #run .run-bg-photo,
-:is([data-layout=classic],[data-layout=ring]) #run .run-bg-tint{
+:is([data-layout=classic],[data-layout=ring],[data-layout=eclipse]) #run .run-bg-photo,
+:is([data-layout=classic],[data-layout=ring],[data-layout=eclipse]) #run .run-bg-tint{
   display:none !important;
 }
 /* Safari-kompatibles Hintergrundbild (--bg-image-url) auf den übrigen Nicht-Schwarz-Layouts (ohne background-attachment:fixed) */
@@ -2304,7 +2304,8 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=carbonring] .run-qbtn,
 [data-layout=dotmatrixdepth] .run-qbtn,
 [data-layout=ringmatrix] .run-qbtn,
-[data-layout=warp] .run-qbtn{
+[data-layout=warp] .run-qbtn,
+[data-layout=eclipse] .run-qbtn{
   background:rgba(15,18,26,.46);
   border-color:rgba(255,255,255,.16);
   color:#f4f5f8;
@@ -2457,7 +2458,7 @@ button.wdel svg{width:16px;height:16px}
 #ring-ticks line.maj{stroke:rgba(248,250,252,.72)}
 :root[data-pacing-sector="0"] #rp,
 :root[data-pacing-sector="0"] #rp-tick{display:none !important}
-#rf{stroke:var(--ringc,#fff);stroke-linecap:butt;stroke-dasharray:289.03;stroke-dashoffset:0}
+#rf{stroke:var(--ringc,#fff);stroke-linecap:butt;stroke-dasharray:289.03;stroke-dashoffset:0;transition:stroke-dashoffset .12s linear,stroke .25s ease}
 #ring .rb-carbon,#ring .rb-carbon-inner,#rf-carbon{display:none}
 :root[data-pacing-sector="0"] #rf{stroke-linecap:round}
 #time .dm-svg{display:block;width:100%;height:auto;max-width:100%;max-height:100%;overflow:visible;shape-rendering:geometricPrecision}
@@ -3164,6 +3165,375 @@ button.wdel svg{width:16px;height:16px}
 }
 [data-layout=warp] #plus{background:var(--pc);color:#04050a;border-radius:999px}
 
+
+/* Frame & Ring HUD — dunkle Vignette, Raster, abgeschrägter Stahlrahmen & Leuchtring */
+.ec-dial-top,.ec-dial-bot,.ec-frame{display:none}
+[data-layout=eclipse] #run:is(.prep,.work,.rest,.done){
+  --ec-c:var(--pc,#1FA354);
+  --ec-glow:color-mix(in srgb,var(--ec-c) 72%,#45FFA9);
+  --ec-hi:color-mix(in srgb,var(--ec-c) 44%,#B0FFE0);
+  background:#090D0F;
+  color:#F2F6F8;
+  isolation:isolate;
+  padding-top:calc(clamp(16px,2.8dvh,28px) + env(safe-area-inset-top,0px));
+  padding-bottom:calc(clamp(14px,2.4dvh,24px) + env(safe-area-inset-bottom,0px));
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  overflow-x:hidden;
+}
+[data-layout=eclipse] #run.rest{
+  --ec-glow:color-mix(in srgb,var(--ec-c) 82%,#FF7C92);
+  --ec-hi:color-mix(in srgb,var(--ec-c) 54%,#FFD4DC);
+}
+[data-layout=eclipse] #run.prep{
+  --ec-glow:color-mix(in srgb,var(--ec-c) 82%,#FFD166);
+  --ec-hi:color-mix(in srgb,var(--ec-c) 52%,#FFF1BF);
+}
+[data-layout=eclipse] #run:not([hidden]):is(.prep,.work,.rest,.done)::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--ec-glow) 15%,transparent) 0%,color-mix(in srgb,var(--ec-glow) 4%,transparent) 38%,rgba(9,13,15,0) 68%),
+    radial-gradient(circle at 50% 48%,transparent 36%,rgba(3,5,7,.76) 86%,#020304 100%),
+    repeating-linear-gradient(0deg,rgba(215,232,230,.052) 0 1px,transparent 1px 16.666vw),
+    repeating-linear-gradient(90deg,rgba(215,232,230,.052) 0 1px,transparent 1px 16.666vw);
+  background-position:center center;
+}
+[data-layout=eclipse] #run:not([hidden]):is(.prep,.work,.rest,.done)::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 48%,transparent 52%,rgba(0,0,0,.64) 100%);
+}
+/* Outer chamfered matte steel armor brackets & hairline connector traces (pure SVG, pointer-events:none) */
+[data-layout=eclipse] #run:not([hidden]):is(.prep,.work,.rest,.done) .ec-frame{
+  display:block;
+  position:fixed;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+[data-layout=eclipse] #run > :not(#run-qsheet):not(.ec-frame){position:relative;z-index:2}
+[data-layout=eclipse] #lab{
+  background:color-mix(in srgb,var(--ec-glow) 15%,rgba(12,18,20,.65));
+  border:1px solid color-mix(in srgb,var(--ec-glow) 46%,transparent);
+  color:var(--ec-hi);
+  text-shadow:0 0 12px color-mix(in srgb,var(--ec-glow) 48%,transparent);
+  box-shadow:0 0 14px color-mix(in srgb,var(--ec-glow) 18%,transparent);
+}
+[data-layout=eclipse] #run-mode{
+  color:rgba(210,224,228,.72);
+}
+[data-layout=eclipse] .run-ex-card,
+[data-layout=eclipse] #ex{
+  color:#F2F6F8;
+  text-shadow:0 2px 14px rgba(0,0,0,.78);
+}
+[data-layout=eclipse] #excue{color:rgba(205,220,224,.76)}
+[data-layout=eclipse] #info{color:#E4ECEF}
+[data-layout=eclipse] #nx{color:rgba(210,224,228,.82)}
+[data-layout=eclipse] #tot{color:#9FAAB2}
+[data-layout=eclipse] #bar u{background:color-mix(in srgb,var(--ec-glow) 16%,rgba(255,255,255,.1))}
+[data-layout=eclipse] #bar i{background:var(--ec-glow);box-shadow:0 0 8px color-mix(in srgb,var(--ec-glow) 48%,transparent)}
+[data-layout=eclipse] .run-qbtn{
+  background:rgba(16,22,26,.46);
+  border:1px solid rgba(255,255,255,.1);
+  color:rgba(220,232,235,.68);
+  width:34px;
+  height:34px;
+  min-width:34px;
+  min-height:34px;
+}
+[data-layout=eclipse] #tw{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:clamp(192px,min(80vw,41dvh,80vmin),388px);
+  height:clamp(192px,min(80vw,41dvh,80vmin),388px);
+  min-height:clamp(192px,min(80vw,41dvh,80vmin),388px);
+  max-height:clamp(192px,min(80vw,41dvh,80vmin),388px);
+  aspect-ratio:1;
+  margin:auto 0;
+  padding:0;
+  flex-shrink:0;
+}
+[data-layout=eclipse] #ring{
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  transform:rotate(-90deg);
+  overflow:visible;
+}
+[data-layout=eclipse] #ring .rb,
+[data-layout=eclipse] #ring #rf,
+[data-layout=eclipse] #ring .rb-carbon,
+[data-layout=eclipse] #ring .rb-carbon-inner,
+[data-layout=eclipse] #ring #rf-carbon,
+[data-layout=eclipse] #ring #rp,
+[data-layout=eclipse] #ring #rp-tick,
+[data-layout=eclipse] #ring #ring-ticks,
+[data-layout=eclipse] #ring #ring-warp{display:none !important}
+[data-layout=eclipse] #ring-eclipse{display:inline}
+/* Smooth outer hairline ring matching the reference template */
+[data-layout=eclipse] #ring-eclipse .ec-outer-line{
+  fill:none;
+  stroke:rgba(202,218,220,.26);
+  stroke-width:.46;
+}
+/* Dark metallic bezel channel holding the glowing arc */
+[data-layout=eclipse] #ring-eclipse .ec-bezel-outer{
+  fill:none;
+  stroke:rgba(195,212,216,.38);
+  stroke-width:.55;
+}
+[data-layout=eclipse] #ring-eclipse .ec-bezel{
+  fill:none;
+  stroke:#20272B;
+  stroke-width:4.8;
+}
+[data-layout=eclipse] #ring-eclipse .ec-inner-rim{
+  fill:none;
+  stroke:rgba(205,220,224,.18);
+  stroke-width:.42;
+}
+/* 8 clean subtle matte-gray radial ticks inside dial */
+[data-layout=eclipse] #ring-eclipse .ec-inner-tick{
+  stroke:rgba(196,210,214,.42);
+  stroke-width:.72;
+  stroke-linecap:butt;
+}
+[data-layout=eclipse] #ring-eclipse .ec-inner-tick.maj{
+  stroke:rgba(210,222,226,.52);
+  stroke-width:.88;
+}
+/* Thick smooth luminous neon arc inside the bezel */
+[data-layout=eclipse] #ring-eclipse #ec-prog-glow{
+  fill:none;
+  stroke:var(--ec-glow);
+  stroke-width:5.0;
+  stroke-linecap:round;
+  opacity:.38;
+  filter:blur(2.4px);
+  -webkit-filter:blur(2.4px);
+  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+}
+[data-layout=eclipse] #ring-eclipse #ec-prog{
+  fill:none;
+  stroke:var(--ec-glow);
+  stroke-width:2.75;
+  stroke-linecap:round;
+  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  filter:drop-shadow(0 0 3.2px var(--ec-glow));
+  -webkit-filter:drop-shadow(0 0 3.2px var(--ec-glow));
+}
+[data-layout=eclipse] #ring-eclipse #ec-prog-core{
+  fill:none;
+  stroke:var(--ec-hi);
+  stroke-width:1.15;
+  stroke-linecap:round;
+  opacity:.92;
+  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+}
+/* Inner dial typography — chevron + phase, LARGE 0:45, exercise name, GESAMT pill */
+[data-layout=eclipse] .ec-dial-top,
+[data-layout=eclipse] .ec-dial-bot{display:none !important}
+.ec-dial-top-unused{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  position:relative;
+  z-index:2;
+  margin-bottom:clamp(1px,.4dvh,4px);
+  pointer-events:none;
+}
+[data-layout=eclipse] .ec-chev{
+  width:clamp(20px,5.6vw,26px);
+  height:clamp(12px,3.3vw,16px);
+  color:var(--ec-glow);
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ec-glow) 68%,transparent));
+  -webkit-filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ec-glow) 68%,transparent));
+}
+[data-layout=eclipse] .ec-phase-lbl{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:2px clamp(12px,3.4vw,18px);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--ec-glow) 13%,rgba(12,18,20,.65));
+  border:1px solid color-mix(in srgb,var(--ec-glow) 44%,transparent);
+  font-size:clamp(.82rem,min(3.5vw,2.15dvh),1.05rem);
+  font-weight:800;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ec-hi);
+  line-height:1.25;
+  text-shadow:0 0 12px color-mix(in srgb,var(--ec-glow) 48%,transparent);
+}
+[data-layout=eclipse] #time{
+  position:relative;
+  z-index:2;
+  font-size:clamp(3.4rem,min(22vw,13.8dvh,21.5vmin),6.8rem);
+  font-weight:900;
+  line-height:.92;
+  letter-spacing:-.01em;
+  color:var(--ec-hi);
+  font-variant-numeric:tabular-nums;
+  max-width:84%;
+  padding:0;
+  text-align:center;
+  text-shadow:0 0 24px color-mix(in srgb,var(--ec-glow) 68%,transparent),0 0 7px color-mix(in srgb,var(--ec-glow) 56%,transparent);
+}
+.ec-dial-bot-unused{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:clamp(6px,1.2dvh,11px);
+  position:relative;
+  z-index:2;
+  margin-top:clamp(5px,1dvh,10px);
+  max-width:76%;
+  text-align:center;
+  pointer-events:none;
+}
+[data-layout=eclipse] .ec-ex-lbl{
+  font-size:clamp(.95rem,min(4.4vw,2.55dvh),1.36rem);
+  font-weight:800;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:#F2F6F8;
+  line-height:1.14;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+[data-layout=eclipse] .ec-ex-lbl:empty{display:none}
+[data-layout=eclipse] .ec-tot-lbl{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:3px clamp(11px,3.2vw,15px);
+  border-radius:999px;
+  background:rgba(20,27,31,.76);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:clamp(.68rem,min(2.9vw,1.7dvh),.86rem);
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:#C4CDD4;
+  font-variant-numeric:tabular-nums;
+  line-height:1.2;
+}
+[data-layout=eclipse] #plus{
+  background:var(--ec-glow);
+  color:#04120C;
+  border-radius:999px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+/* Four bottom capsule buttons matching the template 1:1 */
+[data-layout=eclipse] .ctl{
+  display:flex;
+  gap:clamp(6px,2vw,10px);
+  width:100%;
+  max-width:520px;
+  flex-shrink:0;
+  padding-top:4px;
+}
+[data-layout=eclipse] .ctl button{
+  flex:1;
+  min-width:0;
+  min-height:clamp(54px,7.6dvh,66px);
+  padding:clamp(7px,1.2dvh,10px) 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(35,44,51,.9),rgba(18,24,29,.95));
+  border:1px solid color-mix(in srgb,var(--ec-glow) 36%,rgba(255,255,255,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.48);
+  color:#DCE5EA;
+  font-size:clamp(.62rem,2.4vw,.78rem);
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  line-height:1.1;
+  cursor:pointer;
+  transition:transform .14s ease,border-color .18s ease,box-shadow .18s ease;
+}
+[data-layout=eclipse] .ctl button:active{transform:scale(.95)}
+[data-layout=eclipse] #pause::before,
+[data-layout=eclipse] #skip::before,
+[data-layout=eclipse] #stop::before{
+  content:"";
+  display:block;
+  width:clamp(18px,5vw,22px);
+  height:clamp(18px,5vw,22px);
+  background-color:var(--ec-glow);
+  -webkit-mask-size:contain;
+  mask-size:contain;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-position:center;
+  mask-position:center;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ec-glow) 46%,transparent));
+  -webkit-filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ec-glow) 46%,transparent));
+  flex-shrink:0;
+}
+[data-layout=eclipse] #pause::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='5' height='16' rx='1.4' fill='%23000'/%3E%3Crect x='14' y='4' width='5' height='16' rx='1.4' fill='%23000'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='5' height='16' rx='1.4' fill='%23000'/%3E%3Crect x='14' y='4' width='5' height='16' rx='1.4' fill='%23000'/%3E%3C/svg%3E");
+}
+[data-layout=eclipse] #run.is-paused #pause::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 4.2a1 1 0 0 1 1.5-.86l12 7.8a1 1 0 0 1 0 1.72l-12 7.8a1 1 0 0 1-1.5-.86z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 4.2a1 1 0 0 1 1.5-.86l12 7.8a1 1 0 0 1 0 1.72l-12 7.8a1 1 0 0 1-1.5-.86z' fill='%23000'/%3E%3C/svg%3E");
+}
+[data-layout=eclipse] #skip::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.2a1 1 0 0 1 1.56-.83l9.2 6.8a1 1 0 0 1 0 1.66l-9.2 6.8A1 1 0 0 1 4 18.8z' fill='%23000'/%3E%3Crect x='17' y='4.5' width='3' height='15' rx='1' fill='%23000'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.2a1 1 0 0 1 1.56-.83l9.2 6.8a1 1 0 0 1 0 1.66l-9.2 6.8A1 1 0 0 1 4 18.8z' fill='%23000'/%3E%3Crect x='17' y='4.5' width='3' height='15' rx='1' fill='%23000'/%3E%3C/svg%3E");
+}
+[data-layout=eclipse] #stop::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='2.6' fill='%23000'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='2.6' fill='%23000'/%3E%3C/svg%3E");
+}
+[data-layout=eclipse] #mute{gap:4px}
+[data-layout=eclipse] #mute svg{
+  width:clamp(18px,5vw,22px);
+  height:clamp(18px,5vw,22px);
+  color:var(--ec-glow);
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ec-glow) 46%,transparent));
+  -webkit-filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ec-glow) 46%,transparent));
+}
+[data-layout=eclipse] #mute small{
+  font-size:inherit;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#DCE5EA;
+}
+@media (prefers-reduced-motion:reduce){
+  #rf,#rf-carbon,
+  [data-layout=eclipse] #ring-eclipse #ec-prog,
+  [data-layout=eclipse] #ring-eclipse #ec-prog-glow,
+  [data-layout=eclipse] #ring-eclipse #ec-prog-core,
+  [data-layout=eclipse] .ctl button{transition:none}
+}
+
 /* Schnell-Einstellungen Sheet direkt im Timer (#run-qsheet) */
 #run-qsheet{
   position:absolute;inset:0;z-index:20;
@@ -3360,7 +3730,8 @@ button.wdel svg{width:16px;height:16px}
   [data-layout=carbonring] #run #tw,
   [data-layout=dotmatrixdepth] #run #tw,
   [data-layout=ringmatrix] #run #tw,
-  [data-layout=warp] #run #tw{
+  [data-layout=warp] #run #tw,
+  [data-layout=eclipse] #run #tw{
     grid-area:timer;
     margin:0;
     width:clamp(176px,min(46vw,78dvh),336px);
@@ -3392,7 +3763,8 @@ button.wdel svg{width:16px;height:16px}
   [data-layout=combo] #run #time,
   [data-layout=colorflood] #run #time,
   [data-layout=carbonring] #run #time,
-  [data-layout=warp] #run #time{
+  [data-layout=warp] #run #time,
+  [data-layout=eclipse] #run #time{
     font-size:clamp(2.9rem,min(14.5vw,22.5dvh),5.6rem);
   }
   [data-layout=dotmatrixdepth] #run #time,
@@ -3400,6 +3772,8 @@ button.wdel svg{width:16px;height:16px}
     font-size:clamp(2.65rem,min(13vw,20dvh),5.1rem);
   }
   [data-layout=bar] #run #time{font-size:clamp(2.8rem,min(16vw,26dvh),5.6rem)}
+  [data-layout=eclipse] #run #tw{width:clamp(192px,min(48vw,78dvh),340px);height:clamp(192px,min(48vw,78dvh),340px);min-height:clamp(192px,min(48vw,78dvh),340px);max-height:clamp(192px,min(48vw,78dvh),340px)}
+  [data-layout=eclipse] #run #time{font-size:clamp(2.8rem,min(14.5vw,24dvh),5.4rem)}
   #run .run-meta{
     --run-meta-gap:clamp(2px,.6dvh,4px);
     --run-info-fs:clamp(.8rem,min(2.6vw,4.2dvh),1.08rem);
@@ -3787,6 +4161,10 @@ button.wdel svg{width:16px;height:16px}
 .m-warp::before{content:"";position:absolute;width:48px;height:44px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--c-work,#22C55E) 58%,transparent);transform:rotate(-24deg)}
 .m-warp::after{content:"";position:absolute;width:36px;height:32px;border-radius:50%;background:radial-gradient(circle,rgba(4,5,10,.96) 52%,rgba(4,5,10,.4) 84%,transparent 100%);border:2.2px solid color-mix(in srgb,var(--c-work,#22C55E) 76%,#e2e8f0);border-left-color:transparent;transform:rotate(28deg);box-shadow:0 0 8px color-mix(in srgb,var(--c-work,#22C55E) 42%,transparent)}
 .m-warp span{position:relative;font-size:.88rem;font-variant-numeric:tabular-nums;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.95)}
+.m-eclipse{background:radial-gradient(circle at 50% 50%,rgba(69,255,169,.2),rgba(10,14,16,.95) 68%,#06090B);color:#B0FFE0;border:1px solid rgba(202,218,220,.34);overflow:hidden}
+.m-eclipse::before{content:"";position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(202,218,220,.26)}
+.m-eclipse::after{content:"";position:absolute;width:41px;height:41px;border-radius:50%;border:3.2px solid #20272B;border-top-color:#45FFA9;border-right-color:#45FFA9;border-bottom-color:#45FFA9;box-shadow:0 0 9px rgba(69,255,169,.55)}
+.m-eclipse span{position:relative;font-size:.9rem;font-weight:900;font-variant-numeric:tabular-nums;z-index:1;text-shadow:0 0 8px rgba(69,255,169,.7)}
 .nv-bold,.nv-thin,.nv-mono{background:var(--c-work,#22C55E);color:var(--t-work,#111);font-size:1.5rem}
 .nv-bold span{font-family:var(--font);font-weight:900}
 .nv-thin span{font-family:var(--font);font-weight:300;letter-spacing:.04em}
@@ -6991,6 +7369,43 @@ body.emom-modal-open{
 <div id="run" hidden>
   <div class="run-bg-photo" aria-hidden="true"></div>
   <div class="run-bg-tint" aria-hidden="true"></div>
+  <svg class="ec-frame" viewBox="0 0 360 720" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ec-plate" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1E2529"/>
+        <stop offset="100%" stop-color="#2B3338"/>
+      </linearGradient>
+      <linearGradient id="ec-plate-r" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2B3338"/>
+        <stop offset="100%" stop-color="#1E2529"/>
+      </linearGradient>
+      <linearGradient id="ec-top-bar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2C3439"/>
+        <stop offset="100%" stop-color="#1A2024"/>
+      </linearGradient>
+    </defs>
+    <!-- Subtle top horizontal bevel edge -->
+    <path d="M36 0 H324 L310 10 H50 Z" fill="url(#ec-top-bar)" opacity="0.88"/>
+    <path d="M36 0 L50 10 H310 L324 0" fill="none" stroke="rgba(220,235,238,0.16)" stroke-width="1"/>
+    <!-- Left top & bottom chamfered armor brackets matching reference -->
+    <path d="M0 108 L18 128 V238 L0 258 Z" fill="url(#ec-plate)" opacity="0.94"/>
+    <path d="M0 108 L18 128 V238 L0 258" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
+    <path d="M0 448 L18 468 V592 L0 612 Z" fill="url(#ec-plate)" opacity="0.94"/>
+    <path d="M0 448 L18 468 V592 L0 612" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
+    <!-- Left angled hairline circuit traces leading straight to outer ring -->
+    <path d="M18 182 H52 L92 224" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <path d="M18 526 H52 L92 484" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <!-- Right top & bottom chamfered armor brackets matching reference -->
+    <path d="M360 108 L342 128 V238 L360 258 Z" fill="url(#ec-plate-r)" opacity="0.94"/>
+    <path d="M360 108 L342 128 V238 L360 258" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
+    <path d="M360 448 L342 468 V592 L360 612 Z" fill="url(#ec-plate-r)" opacity="0.94"/>
+    <path d="M360 448 L342 468 V592 L360 612" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
+    <!-- Right angled hairline circuit traces leading straight to outer ring -->
+    <path d="M342 182 H308 L268 224" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <path d="M342 526 H308 L268 484" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <!-- Subtle bottom hairline edge -->
+    <line x1="0" y1="628" x2="360" y2="628" stroke="rgba(205,220,224,0.12)" stroke-width="1"/>
+  </svg>
   <div class="run-topbar">
     <div id="run-mode" class="run-mode"></div>
     <div id="lab"></div>
@@ -7015,8 +7430,14 @@ body.emom-modal-open{
           <stop offset="70%" stop-color="#05070d" stop-opacity="0.88"/>
           <stop offset="100%" stop-color="#05070d" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="ec-core-grad" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#192125" stop-opacity="0.96"/>
+          <stop offset="72%" stop-color="#111619" stop-opacity="0.98"/>
+          <stop offset="100%" stop-color="#0B0F11" stop-opacity="1"/>
+        </radialGradient>
       </defs>
       <g id="ring-warp" aria-hidden="true"></g>
+      <g id="ring-eclipse" aria-hidden="true"></g>
       <path id="rp" d=""/>
       <line id="rp-tick" x1="50" y1="50" x2="94" y2="50" opacity="0"/>
       <g id="ring-ticks" aria-hidden="true"></g>
@@ -7026,7 +7447,15 @@ body.emom-modal-open{
       <circle class="rb-carbon-inner" cx="50" cy="50" r="41.2"/>
       <circle id="rf-carbon" cx="50" cy="50" r="46"/>
     </svg>
+    <div class="ec-dial-top" aria-hidden="true">
+      <svg class="ec-chev" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 11 12 3 21 11"/></svg>
+      <span class="ec-phase-lbl" id="ec-phase-lbl"></span>
+    </div>
     <div id="time">0:00</div>
+    <div class="ec-dial-bot" aria-hidden="true">
+      <div class="ec-ex-lbl" id="ec-ex-lbl"></div>
+      <div class="ec-tot-lbl" id="ec-tot-lbl"></div>
+    </div>
     <div id="pbar-wrap" aria-hidden="true">
       <div id="pbar"><i id="pbar-fill"></i></div>
       <div id="pbar-marks"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
@@ -7183,6 +7612,10 @@ const EmomI18n=(()=>{
   if(DICTS.en&&DICTS.en.rank)Object.keys(RANK_NAME_FALLBACKS.en).forEach(k=>{if(!DICTS.en.rank[k])DICTS.en.rank[k]=RANK_NAME_FALLBACKS.en[k];});
   if(DICTS.de&&DICTS.de.layout&&!DICTS.de.layout.warp){DICTS.de.layout.warp='Warp / Vortex';DICTS.de.layout.warpSub='Raum-Tunnel & Twist-Ringe';DICTS.de.layout.warpShort='Warp';}
   if(DICTS.en&&DICTS.en.layout&&!DICTS.en.layout.warp){DICTS.en.layout.warp='Warp / Vortex';DICTS.en.layout.warpSub='Twisted tunnel & vortex rings';DICTS.en.layout.warpShort='Warp';}
+  if(DICTS.de&&DICTS.de.layout&&!DICTS.de.layout.eclipse){DICTS.de.layout.eclipse="Eclipse";DICTS.de.layout.eclipseSub="Obsidian-Violett HUD mit Leuchtring & Live-Daten";DICTS.de.layout.eclipseShort="Eclipse";}
+  if(DICTS.en&&DICTS.en.layout&&!DICTS.en.layout.eclipse){DICTS.en.layout.eclipse="Eclipse";DICTS.en.layout.eclipseSub="Obsidian-violet HUD with glow ring & live telemetry";DICTS.en.layout.eclipseShort="Eclipse";}
+  if(DICTS.de&&!DICTS.de.eclipse)DICTS.de.eclipse={"prep":"VORBEREITUNG","prepShort":"PREP","work":"WORK","rest":"PAUSE","paused":"PAUSIERT","done":"FERTIG","restIn":"PAUSE IN {s}s","workIn":"WORK IN {s}s","nextIn":"NÄCHSTE IN {s}s","startIn":"START IN {s}s","finalPhase":"LETZTE RUNDE","minute":"MINUTE {r} / {n}","round":"RUNDE {r} / {n}","roundShort":"RUNDE","rounds":"RUNDEN","ex":"ÜBUNG","streak":"STREAK","total":"GESAMT","resetAria":"Aktuelle Phase neu starten","pauseAria":"Pause","resumeAria":"Fortsetzen"};
+  if(DICTS.en&&!DICTS.en.eclipse)DICTS.en.eclipse={"prep":"PREP","prepShort":"PREP","work":"WORK","rest":"REST","paused":"PAUSED","done":"DONE","restIn":"REST IN {s}s","workIn":"WORK IN {s}s","nextIn":"NEXT IN {s}s","startIn":"START IN {s}s","finalPhase":"FINAL ROUND","minute":"MINUTE {r} / {n}","round":"ROUND {r} / {n}","roundShort":"ROUND","rounds":"ROUNDS","ex":"EX","streak":"STREAK","total":"TOTAL","resetAria":"Restart current phase","pauseAria":"Pause","resumeAria":"Resume"};
   if(typeof window!=='undefined'){
     window.__EMOM_RANK_MOTTO_FALLBACKS=RANK_MOTTO_FALLBACKS;
     window.__EMOM_RANK_NAME_FALLBACKS=RANK_NAME_FALLBACKS;
@@ -7702,7 +8135,7 @@ try{
     try{localStorage.setItem('cal-v0113-ui','1');localStorage.setItem('cal-v092-emom','1');localStorage.setItem('cal-v094-phasesplit','1');localStorage.setItem('cal-v095-pacingsector','1');localStorage.setItem('cal-v096-theme-default','1');localStorage.setItem('cal-v097-obsidian-theme','1');}catch(e){}
   }
 }catch(e){}
-try{const savedLay=localStorage.getItem(TIMER_LAYOUT_KEY);if(savedLay&&['classic','minimal','ring','combo','bar','colorflood','oled','carbonring','dotmatrixdepth','ringmatrix','warp'].includes(savedLay))cfg.layout=savedLay;else if(savedLay==='dotmatrix'||cfg.layout==='dotmatrix')cfg.layout='carbonring';else if(savedLay==='doublering'||savedLay==='compact'||savedLay==='split'||savedLay==='telemetry'||cfg.layout==='doublering'||cfg.layout==='compact'||cfg.layout==='split'||cfg.layout==='telemetry')cfg.layout='ring';}catch(e){if(cfg.layout==='dotmatrix')cfg.layout='carbonring';else if(cfg.layout==='doublering'||cfg.layout==='compact'||cfg.layout==='split'||cfg.layout==='telemetry')cfg.layout='ring';}
+try{const savedLay=localStorage.getItem(TIMER_LAYOUT_KEY);if(savedLay&&['classic','minimal','ring','combo','bar','colorflood','oled','carbonring','dotmatrixdepth','ringmatrix','warp','eclipse'].includes(savedLay))cfg.layout=savedLay;else if(savedLay==='dotmatrix'||cfg.layout==='dotmatrix')cfg.layout='carbonring';else if(savedLay==='doublering'||savedLay==='compact'||savedLay==='split'||savedLay==='telemetry'||cfg.layout==='doublering'||cfg.layout==='compact'||cfg.layout==='split'||cfg.layout==='telemetry')cfg.layout='ring';}catch(e){if(cfg.layout==='dotmatrix')cfg.layout='carbonring';else if(cfg.layout==='doublering'||cfg.layout==='compact'||cfg.layout==='split'||cfg.layout==='telemetry')cfg.layout='ring';}
 if(VOICE_DISABLED)cfg.voice=false;
 
 const $=s=>document.querySelector(s);
@@ -7760,6 +8193,7 @@ function triggerHaptic(pattern,enabled){return HapticEngine.triggerHaptic(patter
 const save=()=>{try{localStorage.setItem('cal-timer2',JSON.stringify(cfg));}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
+const fmtPad=s=>{const v=Math.max(0,Math.floor(Number(s)||0));return pad(Math.floor(v/60))+':'+pad(v%60);};
 const esc=s=>String(s).replace(/[&"<]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[c]));
 const names=()=>cfg.ex.map(s=>s.trim()).filter(Boolean);
 
@@ -10964,6 +11398,7 @@ const GamificationEngine=(()=>{
     importState,
     replaceState,
     recalculateStreakFromSources,
+    getStreakView,
     awardChallengeBonusXp,
     xpForNextLevel,
     calcLevelInfo,
@@ -11184,8 +11619,80 @@ function renderWarpLayers(){
   parts.push('<circle id="warp-core" cx="50" cy="50" r="28" fill="url(#warp-core-grad)"/>');
   wg.innerHTML=parts.join('');
 }
+const EC_PROG_CIRC=2*Math.PI*42.2;
+function ecTxt(key,vars,fb){
+  const v=t('eclipse.'+key,vars);
+  return (v&&v!=='eclipse.'+key)?v:(fb||'');
+}
+function renderEclipseRing(){
+  const g=$('#ring-eclipse');if(!g)return;
+  if(cfg.layout!=='eclipse'){
+    if(g.dataset.lay!=='none'||g.childNodes.length){g.innerHTML='';g.dataset.lay='none';}
+    return;
+  }
+  if(g.dataset.lay==='eclipse'&&g.childNodes.length)return;
+  g.dataset.lay='eclipse';
+  const parts=[];
+  // Smooth matte dark recessed dial disc
+  parts.push('<circle cx="50" cy="50" r="39.8" fill="url(#ec-core-grad)"/>');
+  // Clean single smooth outer hairline circle (no busy segmented ticks!)
+  parts.push('<circle class="ec-outer-line" cx="50" cy="50" r="48.8"/>');
+  // Dark metallic bezel channel holding the thick glowing progress arc
+  parts.push('<circle class="ec-bezel" cx="50" cy="50" r="42.2"/>');
+  parts.push('<circle class="ec-bezel-outer" cx="50" cy="50" r="44.7"/>');
+  parts.push('<circle class="ec-inner-rim" cx="50" cy="50" r="39.7"/>');
+  // 8 subtle matte-gray radial ticks inside the dial (cardinal ticks slightly longer)
+  for(let k=0;k<8;k++){
+    const a=(k*Math.PI)/4,c=Math.cos(a),s=Math.sin(a);
+    const maj=k%2===0;
+    const r1=maj?33.8:34.8,r2=37.4;
+    parts.push('<line class="ec-inner-tick'+(maj?' maj':'')+'" x1="'+(50+r1*c).toFixed(2)+'" y1="'+(50+r1*s).toFixed(2)+'" x2="'+(50+r2*c).toFixed(2)+'" y2="'+(50+r2*s).toFixed(2)+'"/>');
+  }
+  // Smooth glowing neon progress arc seated cleanly inside the bezel
+  parts.push('<circle id="ec-prog-glow" cx="50" cy="50" r="42.2" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
+  parts.push('<circle id="ec-prog" cx="50" cy="50" r="42.2" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
+  parts.push('<circle id="ec-prog-core" cx="50" cy="50" r="42.2" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
+  g.innerHTML=parts.join('');
+}
+function syncEclipseHud(remSecNow,doneNow){
+  if(cfg.layout!=='eclipse')return;
+  const p=ph[idx];
+  const phEl=$('#ec-phase-lbl'),exEl=$('#ec-ex-lbl'),totEl=$('#ec-tot-lbl');
+  const isWork=Boolean(p&&p.t==='work');
+  const isRest=Boolean(p&&p.t==='rest');
+  const isPrep=Boolean(p&&p.t==='prep');
+  if(phEl){
+    let phTxt='';
+    if(finished)phTxt=t('phase.rest')||'PAUSE';
+    else if(paused||isRest)phTxt=t('phase.rest')||'PAUSE';
+    else if(isPrep)phTxt=t('phase.prep')||'BEREIT';
+    else phTxt=t('phase.work')||'LOS';
+    phEl.textContent=phTxt;
+  }
+  if(exEl){
+    let exTxt='';
+    if(p){
+      if(isWork&&!paused){
+        exTxt=(p.ex||'').trim();
+      }else if(isRest||isPrep||paused){
+        const nextEx=(p.nx||(isWork?p.ex:'')||'').trim();
+        if(nextEx){
+          const prefix=(t('timer.after')||'Danach: ').trim().replace(/:?s*$/,':');
+          exTxt=(isWork&&paused)?nextEx:(prefix+' '+nextEx);
+        }
+      }
+    }
+    exEl.textContent=exTxt.toUpperCase();
+  }
+  if(totEl){
+    const dSec=Number.isFinite(doneNow)?doneNow:getTrainingElapsedSec(ph,idx,Number.isFinite(remSecNow)?remSecNow:(p?p.d:0));
+    const totLabel=ecTxt('total',null,'GESAMT');
+    totEl.textContent=totLabel+': '+fmtPad(Math.max(0,Math.ceil(total-dSec)));
+  }
+}
 function renderTelemetryTicks(durSec){
   renderWarpLayers();
+  renderEclipseRing();
   const g=$('#ring-ticks');if(!g)return;
   const isMatrix=cfg.layout==='dotmatrixdepth'||cfg.layout==='ringmatrix';
   if(!isMatrix){
@@ -11378,6 +11885,13 @@ function setRingProgress(fracRemaining,totalFracRemaining){
   if(rf)rf.style.strokeDashoffset=String(289.03*(1-rem));
   if(rfCarb)rfCarb.style.strokeDashoffset=String(289.03*(1-rem));
   if(pbf)pbf.style.width=(rem*100).toFixed(2)+'%';
+  if(cfg.layout==='eclipse'){
+    const offset=String(EC_PROG_CIRC*(1-rem));
+    const ecP=$('#ec-prog'),ecG=$('#ec-prog-glow'),ecC=$('#ec-prog-core');
+    if(ecP)ecP.style.strokeDashoffset=offset;
+    if(ecG)ecG.style.strokeDashoffset=offset;
+    if(ecC)ecC.style.strokeDashoffset=offset;
+  }
   if(cfg.layout==='warp'){
     const wg=$('#ring-warp');
     if(wg&&wg.childNodes.length){
@@ -11470,7 +11984,7 @@ function getTrainingElapsedSec(phases,curIdx,curPhaseRemSec){
 }
 function renderRunQuickSheet(){
   const box=$('#run-qbox');if(!box)return;
-  const qLayouts=[['ring',t('layout.ringShort')],['bar',t('layout.barShort')],['combo',t('layout.comboShort')],['minimal',t('layout.minimalShort')],['classic',t('layout.classicShort')],['colorflood',t('layout.colorfloodShort')],['oled',t('layout.oledShort')],['carbonring',t('layout.carbonringShort')],['dotmatrixdepth',t('layout.dotmatrixdepthShort')],['ringmatrix',t('layout.ringmatrixShort')],['warp',heroLabel('layoutWarpShort','layout.warpShort')]];
+  const qLayouts=[['ring',t('layout.ringShort')],['bar',t('layout.barShort')],['combo',t('layout.comboShort')],['minimal',t('layout.minimalShort')],['classic',t('layout.classicShort')],['colorflood',t('layout.colorfloodShort')],['oled',t('layout.oledShort')],['carbonring',t('layout.carbonringShort')],['dotmatrixdepth',t('layout.dotmatrixdepthShort')],['ringmatrix',t('layout.ringmatrixShort')],['warp',heroLabel('layoutWarpShort','layout.warpShort')],['eclipse',t('layout.eclipseShort')]];
   const qtog=(k,lbl,on)=>`<div class="run-qrow"><span>${esc(lbl)}</span><button type="button" class="tg ${on?'on':''}" data-qtog="${k}" role="switch" aria-checked="${Boolean(on)}" aria-label="${esc(lbl)}"></button></div>`;
   box.innerHTML=`<div class="run-qhd"><b>${esc(t('timer.quickTitle'))}</b><button type="button" class="rank-gal-x" id="run-qclose" aria-label="${esc(t('common.close'))}">✕</button></div>`
     +`<div class="run-qtogs">`
@@ -11503,6 +12017,7 @@ function startPhase(i){
   runEl.className=p.t;
   runEl.classList.toggle('is-paused',paused);
   syncRunPhaseColor();
+  syncEclipseHud(p.d,priorDone);
   $('#lab').textContent=phaseLabel(p.label);
   syncRunModeLabel(p);
   syncRunQuickAudio();
@@ -11576,6 +12091,7 @@ function tick(){
     totEl.textContent=fmtRunTot(remTotalSec);
     totEl.setAttribute('aria-label',t('timer.totalLeft',{time:fmt(remTotalSec)}));
   }
+  syncEclipseHud(rem/1000,done);
   if(sec<=3&&!skipFirst)playStartPhaseTone('countdown',{sec});
   else if(cfg.tick&&p.t!=='prep'&&!firstTick&&!skipFirst)beep(1500,.03,'tick');
   if(sec===10&&p.d>=20&&p.t!=='prep')say(p.t==='rest'?t('voice.almostNext'):t('voice.last10'));
@@ -11710,6 +12226,7 @@ function setPause(v){
     paused=true;remMs=end-performance.now();$('#pause').textContent=t('timer.resume');
     const runEl=$('#run');if(runEl)runEl.classList.add('is-paused');
     syncRunPhaseColor();
+    syncEclipseHud(remMs/1000,getTrainingElapsedSec(ph,idx,Math.max(0,remMs/1000)));
     if(!VOICE_DISABLED)try{speechSynthesis.cancel();}catch(e){}
     WakeLockManager.releaseWakeLock();
   }else if(!v&&paused){
@@ -11717,6 +12234,7 @@ function setPause(v){
     paused=false;end=performance.now()+remMs;$('#pause').textContent=t('timer.pause');
     const runEl=$('#run');if(runEl)runEl.classList.remove('is-paused');
     syncRunPhaseColor();
+    syncEclipseHud(remMs/1000,getTrainingElapsedSec(ph,idx,Math.max(0,remMs/1000)));
     const cur=ph[idx];
     if(workoutTiming&&cur&&cur.t!=='prep'){
       workoutTiming.phaseActiveSince=performance.now();
@@ -11809,7 +12327,7 @@ $('#stop').onclick=()=>{
   const b=$('#stop');b.textContent=t('common.confirm').toUpperCase();
   stArm=setTimeout(()=>{stArm=null;if(!finished)b.textContent=t('timer.stop');},2500);
 };
-$('#plus').onclick=()=>{unlockAudio();triggerHaptic('medium');rounds++;$('#info').textContent=t('timer.roundsCount',{n:rounds});syncRunModeLabel(ph[idx]);beep(1000,.1);};
+$('#plus').onclick=()=>{unlockAudio();triggerHaptic('medium');rounds++;$('#info').textContent=t('timer.roundsCount',{n:rounds});syncRunModeLabel(ph[idx]);if(cfg.layout==='eclipse'){const rm=paused?remMs:(end-performance.now());const rs=Math.max(0,rm/1000);syncEclipseHud(rs,getTrainingElapsedSec(ph,idx,rs));}beep(1000,.1);};
 $('#run-qaudio').onclick=()=>{
   unlockAudio();triggerHaptic('medium');
   cfg.beep=cfg.beep===false;
@@ -11872,6 +12390,7 @@ $('#run-qsheet').addEventListener('click',e=>{
       const doneNow=getTrainingElapsedSec(ph,idx,remSecNow);
       setRingProgress(remSecNow/cur.d,total>0?(total-doneNow)/total:0);
       updateTimeDisplay(fmt(Math.max(0,Math.ceil(remSecNow))));
+      syncEclipseHud(remSecNow,doneNow);
     }
     setTimeout(()=>{fitSingleLine($('#ex'));fitSingleLine($('#nx'));},30);
     return;
@@ -16063,7 +16582,8 @@ const LAYOUTS=[
   ['carbonring','Carbon Ring','Carbon-Foto-Hintergrund & Phasenfortschritt-Ring'],
   ['dotmatrixdepth','Dot Matrix Depth','Tiefenschärfe-Bokeh, Vignette & Leuchtring'],
   ['ringmatrix','Ring Matrix Mix','Geschlossener Ring, Dot-Raster & feine Ticks'],
-  ['warp','Warp / Vortex','Verdrehter Raum-Tunnel mit Fokus-Zentrum']
+  ['warp','Warp / Vortex','Verdrehter Raum-Tunnel mit Fokus-Zentrum'],
+  ['eclipse','Eclipse','Obsidian-Violett HUD mit Leuchtring & Live-Daten']
 ];
 const FONTS=[
   ['grotesk','Modern','Space Grotesk',"'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1,false],

@@ -739,7 +739,10 @@
     "ringmatrixShort": "Ring Matrix",
     "warp": "Warp / Vortex",
     "warpSub": "Twisted tunnel & vortex rings",
-    "warpShort": "Warp"
+    "warpShort": "Warp",
+    "eclipse": "Eclipse",
+    "eclipseSub": "Obsidian-violet HUD with glow ring & live telemetry",
+    "eclipseShort": "Eclipse"
   },
   "num": {
     "bold": "Bold",
@@ -1114,5 +1117,28 @@
         "Earned through discipline."
       ]
     }
+  },
+  "eclipse": {
+    "prep": "PREP",
+    "prepShort": "PREP",
+    "work": "WORK",
+    "rest": "REST",
+    "paused": "PAUSED",
+    "done": "DONE",
+    "restIn": "REST IN {s}s",
+    "workIn": "WORK IN {s}s",
+    "nextIn": "NEXT IN {s}s",
+    "startIn": "START IN {s}s",
+    "finalPhase": "FINAL ROUND",
+    "minute": "MINUTE {r} / {n}",
+    "round": "ROUND {r} / {n}",
+    "roundShort": "ROUND",
+    "rounds": "ROUNDS",
+    "ex": "EX",
+    "streak": "STREAK",
+    "total": "TOTAL",
+    "resetAria": "Restart current phase",
+    "pauseAria": "Pause",
+    "resumeAria": "Resume"
   }
 }

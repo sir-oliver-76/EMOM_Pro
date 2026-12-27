@@ -739,7 +739,10 @@
     "ringmatrixShort": "Ring Matrix",
     "warp": "Warp / Vortex",
     "warpSub": "Raum-Tunnel & Twist-Ringe",
-    "warpShort": "Warp"
+    "warpShort": "Warp",
+    "eclipse": "Eclipse",
+    "eclipseSub": "Obsidian-Violett HUD mit Leuchtring & Live-Daten",
+    "eclipseShort": "Eclipse"
   },
   "num": {
     "bold": "Fett",
@@ -1114,5 +1117,28 @@
         "Spitze durch Disziplin."
       ]
     }
+  },
+  "eclipse": {
+    "prep": "VORBEREITUNG",
+    "prepShort": "PREP",
+    "work": "WORK",
+    "rest": "PAUSE",
+    "paused": "PAUSIERT",
+    "done": "FERTIG",
+    "restIn": "PAUSE IN {s}s",
+    "workIn": "WORK IN {s}s",
+    "nextIn": "NÄCHSTE IN {s}s",
+    "startIn": "START IN {s}s",
+    "finalPhase": "LETZTE RUNDE",
+    "minute": "MINUTE {r} / {n}",
+    "round": "RUNDE {r} / {n}",
+    "roundShort": "RUNDE",
+    "rounds": "RUNDEN",
+    "ex": "ÜBUNG",
+    "streak": "STREAK",
+    "total": "GESAMT",
+    "resetAria": "Aktuelle Phase neu starten",
+    "pauseAria": "Pause",
+    "resumeAria": "Fortsetzen"
   }
 }
