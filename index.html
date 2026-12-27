@@ -3257,10 +3257,10 @@ button.wdel svg{width:16px;height:16px}
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  width:clamp(192px,min(80vw,41dvh,80vmin),388px);
-  height:clamp(192px,min(80vw,41dvh,80vmin),388px);
-  min-height:clamp(192px,min(80vw,41dvh,80vmin),388px);
-  max-height:clamp(192px,min(80vw,41dvh,80vmin),388px);
+  width:clamp(188px,min(80vw,42dvh,80vmin),388px);
+  height:clamp(188px,min(80vw,42dvh,80vmin),388px);
+  min-height:clamp(188px,min(80vw,42dvh,80vmin),388px);
+  max-height:clamp(188px,min(80vw,42dvh,80vmin),388px);
   aspect-ratio:1;
   margin:auto 0;
   padding:0;
@@ -3384,7 +3384,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=eclipse] #time{
   position:relative;
   z-index:2;
-  font-size:clamp(3.4rem,min(22vw,13.8dvh,21.5vmin),6.8rem);
+  font-size:clamp(3.35rem,min(22.5vw,14.8dvh,22vmin),7.1rem);
   font-weight:900;
   line-height:.92;
   letter-spacing:-.01em;
@@ -3772,8 +3772,6 @@ button.wdel svg{width:16px;height:16px}
     font-size:clamp(2.65rem,min(13vw,20dvh),5.1rem);
   }
   [data-layout=bar] #run #time{font-size:clamp(2.8rem,min(16vw,26dvh),5.6rem)}
-  [data-layout=eclipse] #run #tw{width:clamp(192px,min(48vw,78dvh),340px);height:clamp(192px,min(48vw,78dvh),340px);min-height:clamp(192px,min(48vw,78dvh),340px);max-height:clamp(192px,min(48vw,78dvh),340px)}
-  [data-layout=eclipse] #run #time{font-size:clamp(2.8rem,min(14.5vw,24dvh),5.4rem)}
   #run .run-meta{
     --run-meta-gap:clamp(2px,.6dvh,4px);
     --run-info-fs:clamp(.8rem,min(2.6vw,4.2dvh),1.08rem);
@@ -7393,16 +7391,16 @@ body.emom-modal-open{
     <path d="M0 448 L18 468 V592 L0 612 Z" fill="url(#ec-plate)" opacity="0.94"/>
     <path d="M0 448 L18 468 V592 L0 612" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
     <!-- Left angled hairline circuit traces leading straight to outer ring -->
-    <path d="M18 182 H52 L92 224" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
-    <path d="M18 526 H52 L92 484" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <path d="M18 176 H46 L82 214" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <path d="M18 522 H46 L82 484" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
     <!-- Right top & bottom chamfered armor brackets matching reference -->
     <path d="M360 108 L342 128 V238 L360 258 Z" fill="url(#ec-plate-r)" opacity="0.94"/>
     <path d="M360 108 L342 128 V238 L360 258" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
     <path d="M360 448 L342 468 V592 L360 612 Z" fill="url(#ec-plate-r)" opacity="0.94"/>
     <path d="M360 448 L342 468 V592 L360 612" fill="none" stroke="rgba(220,235,238,0.22)" stroke-width="1.1"/>
     <!-- Right angled hairline circuit traces leading straight to outer ring -->
-    <path d="M342 182 H308 L268 224" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
-    <path d="M342 526 H308 L268 484" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <path d="M342 176 H314 L278 214" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
+    <path d="M342 522 H314 L278 484" fill="none" stroke="rgba(205,220,224,0.28)" stroke-width="1"/>
     <!-- Subtle bottom hairline edge -->
     <line x1="0" y1="628" x2="360" y2="628" stroke="rgba(205,220,224,0.12)" stroke-width="1"/>
   </svg>
@@ -11619,7 +11617,7 @@ function renderWarpLayers(){
   parts.push('<circle id="warp-core" cx="50" cy="50" r="28" fill="url(#warp-core-grad)"/>');
   wg.innerHTML=parts.join('');
 }
-const EC_PROG_CIRC=2*Math.PI*42.2;
+const EC_PROG_CIRC=2*Math.PI*46;
 function ecTxt(key,vars,fb){
   const v=t('eclipse.'+key,vars);
   return (v&&v!=='eclipse.'+key)?v:(fb||'');
@@ -11633,25 +11631,25 @@ function renderEclipseRing(){
   if(g.dataset.lay==='eclipse'&&g.childNodes.length)return;
   g.dataset.lay='eclipse';
   const parts=[];
-  // Smooth matte dark recessed dial disc
-  parts.push('<circle cx="50" cy="50" r="39.8" fill="url(#ec-core-grad)"/>');
-  // Clean single smooth outer hairline circle (no busy segmented ticks!)
-  parts.push('<circle class="ec-outer-line" cx="50" cy="50" r="48.8"/>');
-  // Dark metallic bezel channel holding the thick glowing progress arc
-  parts.push('<circle class="ec-bezel" cx="50" cy="50" r="42.2"/>');
-  parts.push('<circle class="ec-bezel-outer" cx="50" cy="50" r="44.7"/>');
-  parts.push('<circle class="ec-inner-rim" cx="50" cy="50" r="39.7"/>');
+  // Smooth matte dark recessed dial disc matching enlarged r="46" ring
+  parts.push('<circle cx="50" cy="50" r="43.5" fill="url(#ec-core-grad)"/>');
+  // Subtle outer hairline circle framing the enlarged bezel (overflow:visible)
+  parts.push('<circle class="ec-outer-line" cx="50" cy="50" r="51.8"/>');
+  // Dark metallic bezel channel holding the thick glowing progress arc at r="46" (exact match to Ring layout)
+  parts.push('<circle class="ec-bezel" cx="50" cy="50" r="46"/>');
+  parts.push('<circle class="ec-bezel-outer" cx="50" cy="50" r="48.5"/>');
+  parts.push('<circle class="ec-inner-rim" cx="50" cy="50" r="43.5"/>');
   // 8 subtle matte-gray radial ticks inside the dial (cardinal ticks slightly longer)
   for(let k=0;k<8;k++){
     const a=(k*Math.PI)/4,c=Math.cos(a),s=Math.sin(a);
     const maj=k%2===0;
-    const r1=maj?33.8:34.8,r2=37.4;
+    const r1=maj?37.4:38.6,r2=41.2;
     parts.push('<line class="ec-inner-tick'+(maj?' maj':'')+'" x1="'+(50+r1*c).toFixed(2)+'" y1="'+(50+r1*s).toFixed(2)+'" x2="'+(50+r2*c).toFixed(2)+'" y2="'+(50+r2*s).toFixed(2)+'"/>');
   }
-  // Smooth glowing neon progress arc seated cleanly inside the bezel
-  parts.push('<circle id="ec-prog-glow" cx="50" cy="50" r="42.2" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
-  parts.push('<circle id="ec-prog" cx="50" cy="50" r="42.2" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
-  parts.push('<circle id="ec-prog-core" cx="50" cy="50" r="42.2" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
+  // Smooth glowing neon progress arc seated cleanly at r="46"
+  parts.push('<circle id="ec-prog-glow" cx="50" cy="50" r="46" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
+  parts.push('<circle id="ec-prog" cx="50" cy="50" r="46" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
+  parts.push('<circle id="ec-prog-core" cx="50" cy="50" r="46" stroke-dasharray="'+EC_PROG_CIRC.toFixed(2)+'"/>');
   g.innerHTML=parts.join('');
 }
 function syncEclipseHud(remSecNow,doneNow){
