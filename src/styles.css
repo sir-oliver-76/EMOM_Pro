@@ -10,7 +10,7 @@
   --accent:#8B70E0;
   --accent-soft:rgba(139,112,224,.14);
   --ring-glow:rgba(139,112,224,.30);
-  --bg-image-url:url("/assets/bg/gym_carbon_bg.jpeg");
+  --bg-image-url:url("../assets/bg/gym_carbon_bg.jpeg");
   --acc:var(--accent);
   --accent-rgb:139,112,224;
   --acc-rgb:var(--accent-rgb);

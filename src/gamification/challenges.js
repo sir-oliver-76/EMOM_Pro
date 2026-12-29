@@ -51,12 +51,12 @@ export const GamificationEngine=(()=>{
   const TROPHY_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4M8 20h8"/></svg>';
 
   const RANK_BADGE_URIS=[
-    '/assets/ranks/rank_0_einsteiger.webp?v=2',
-    '/assets/ranks/rank_1_taktgeber.webp',
-    '/assets/ranks/rank_2_maschine.webp',
-    '/assets/ranks/rank_3_unaufhaltsam.webp',
-    '/assets/ranks/rank_4_eisenlunge.webp',
-    '/assets/ranks/rank_5_emom_legende.webp'
+    'assets/ranks/rank_0_einsteiger.webp?v=2',
+    'assets/ranks/rank_1_taktgeber.webp',
+    'assets/ranks/rank_2_maschine.webp',
+    'assets/ranks/rank_3_unaufhaltsam.webp',
+    'assets/ranks/rank_4_eisenlunge.webp',
+    'assets/ranks/rank_5_emom_legende.webp'
   ];
   function buildRankFallbackSvg(rank,size,aura){
     const s=Math.max(18,Math.round(Number(size)||48));

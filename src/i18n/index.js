@@ -145,7 +145,7 @@
     const key = String(code || '').trim().toLowerCase();
     if (DICTS[key]) return DICTS[key];
     try {
-      const res = await fetch(`/src/i18n/${key}.json`);
+      const res = await fetch(`./src/i18n/${key}.json`);
       if (!res.ok) return null;
       const json = await res.json();
       register(key, json);

@@ -14,12 +14,12 @@ export const RANKS = [
 ];
 
 export const RANK_BADGE_URIS = [
-  '/assets/ranks/rank_0_einsteiger.webp?v=2',
-  '/assets/ranks/rank_1_taktgeber.webp',
-  '/assets/ranks/rank_2_maschine.webp',
-  '/assets/ranks/rank_3_unaufhaltsam.webp',
-  '/assets/ranks/rank_4_eisenlunge.webp',
-  '/assets/ranks/rank_5_emom_legende.webp'
+  'assets/ranks/rank_0_einsteiger.webp?v=2',
+  'assets/ranks/rank_1_taktgeber.webp',
+  'assets/ranks/rank_2_maschine.webp',
+  'assets/ranks/rank_3_unaufhaltsam.webp',
+  'assets/ranks/rank_4_eisenlunge.webp',
+  'assets/ranks/rank_5_emom_legende.webp'
 ];
 
 export function getRank(level) {

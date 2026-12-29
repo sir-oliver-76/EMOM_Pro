@@ -108,7 +108,7 @@ export async function scheduleLocalNotification({ id = Date.now() % 100000, titl
   }
   if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
     try {
-      new Notification(String(title || 'EMOM Pro'), { body: String(body || ''), icon: '/icon-192.png' });
+      new Notification(String(title || 'EMOM Pro'), { body: String(body || ''), icon: './icon-192.png' });
       return true;
     } catch (_) {
       return false;
