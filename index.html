@@ -10575,7 +10575,7 @@ const GamificationEngine=(()=>{
   const TROPHY_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4M8 20h8"/></svg>';
 
   const RANK_BADGE_URIS=[
-    '/assets/ranks/rank_0_einsteiger.webp',
+    '/assets/ranks/rank_0_einsteiger.webp?v=2',
     '/assets/ranks/rank_1_taktgeber.webp',
     '/assets/ranks/rank_2_maschine.webp',
     '/assets/ranks/rank_3_unaufhaltsam.webp',
@@ -10587,7 +10587,7 @@ const GamificationEngine=(()=>{
     const col=(rank&&rank.color)||'#94a3b8';
     const isBeginner=Boolean(rank&&rank.idx===0);
     const glyph=isBeginner
-      ?`<text x="32" y="34" text-anchor="middle" dominant-baseline="central" font-family="'Space Grotesk',system-ui,-apple-system,sans-serif" font-size="26" font-weight="900" fill="${esc(col)}">8</text>`
+      ?`<text x="32" y="34" text-anchor="middle" dominant-baseline="central" font-family="Georgia,'Times New Roman',serif" font-size="26" font-weight="900" fill="${esc(col)}">I</text>`
       :`<path d="M22 28l10 10 10-10" stroke="${esc(col)}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
     return `<svg class="rank-emblem${aura}" width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="32,2.5 57.5,17.2 57.5,46.8 32,61.5 6.5,46.8 6.5,17.2" fill="#0d1016" stroke="var(--accent,${esc(col)})" stroke-opacity=".58" stroke-width="1.4"/><polygon points="32,6 54.5,19 54.5,45 32,58 9.5,45 9.5,19" fill="#141821" stroke="${esc(col)}" stroke-width="2.2"/><polygon points="32,12 49,22 49,42 32,52 15,42 15,22" fill="#1d222d" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/>${glyph}</svg>`;
   }
@@ -10625,15 +10625,7 @@ const GamificationEngine=(()=>{
     const aura=allowAura&&safeIdx===5?' rank-aura-legend':'';
     const s=Math.max(18,Math.round(Number(size)||48));
     const sz=`width="${s}" height="${s}"`;
-    const img=`<img class="rank-emblem${aura}" ${sz} src="${RANK_BADGE_URIS[safeIdx]}" data-rank-idx="${safeIdx}" data-rank-size="${s}" alt="${esc(rankNameLabel(r))}" draggable="false" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer" onerror="window.__emomRankImgFallback&&window.__emomRankImgFallback(this)">`;
-    if(safeIdx===0){
-      // Upright CNC-engraved numeral "8" recessed into the brushed steel sphere of the kettlebell
-      const cid=`rk0-8-${scope}-${s}`;
-      const p8=`M256 226 C272 226 280 234.5 280 245 C280 253.5 273.5 258.2 266.2 260 C276.2 262.4 283.5 268.8 283.5 279 C283.5 292.5 272.2 301.5 256 301.5 C239.8 301.5 228.5 292.5 228.5 279 C228.5 268.8 235.8 262.4 245.8 260 C238.5 258.2 232 253.5 232 245 C232 234.5 240 226 256 226 Z M256 237.8 C248.4 237.8 244.4 241.5 244.4 246.4 C244.4 251.4 248.6 254.9 256 254.9 C263.4 254.9 267.6 251.4 267.6 246.4 C267.6 241.5 263.6 237.8 256 237.8 Z M256 266.4 C247.2 266.4 241.8 271 241.8 278.4 C241.8 285.8 247.4 289.8 256 289.8 C264.6 289.8 270.2 285.8 270.2 278.4 C270.2 271 264.8 266.4 256 266.4 Z`;
-      const overlay=`<svg class="rank-emblem-overlay" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="${cid}"><path fill-rule="evenodd" d="${p8}"/></clipPath><linearGradient id="${cid}-g" x1="0" y1="226" x2="0" y2="302" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1b2028" stop-opacity=".72"/><stop offset="42%" stop-color="#3c434e" stop-opacity=".56"/><stop offset="100%" stop-color="#626a76" stop-opacity=".46"/></linearGradient></defs><path fill-rule="evenodd" d="${p8}" fill="none" stroke="#f8fafc" stroke-opacity=".50" stroke-width="2.4" transform="translate(0 1.6)"/><path fill-rule="evenodd" d="${p8}" fill="url(#${cid}-g)"/><g clip-path="url(#${cid})"><path fill-rule="evenodd" d="${p8}" fill="none" stroke="#0c0f14" stroke-opacity=".78" stroke-width="5.2" transform="translate(0 1.8)"/><path fill-rule="evenodd" d="${p8}" fill="none" stroke="#0c0f14" stroke-opacity=".42" stroke-width="2.4" transform="translate(1.2 2.4)"/></g><path fill-rule="evenodd" d="${p8}" fill="none" stroke="#222730" stroke-opacity=".42" stroke-width="1.05"/></svg>`;
-      return `<span class="rank-emblem-wrap" style="width:${s}px;height:${s}px">${img}${overlay}</span>`;
-    }
-    return img;
+    return `<img class="rank-emblem${aura}" ${sz} src="${RANK_BADGE_URIS[safeIdx]}" data-rank-idx="${safeIdx}" data-rank-size="${s}" alt="${esc(rankNameLabel(r))}" draggable="false" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer" onerror="window.__emomRankImgFallback&&window.__emomRankImgFallback(this)">`;
   }
 
   function getRankEmblemSvg(rankOrIdx,size=48,scope='em',allowAura=true){

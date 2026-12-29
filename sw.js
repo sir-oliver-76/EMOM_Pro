@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.5';
+const CACHE_NAME = 'emom-pro-static-v0.9.5-r2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -11,7 +11,7 @@ const STATIC_ASSETS = [
   '/src/i18n/de.json',
   '/src/i18n/en.json',
   '/assets/bg/gym_carbon_bg.jpeg',
-  '/assets/ranks/rank_0_einsteiger.webp',
+  '/assets/ranks/rank_0_einsteiger.webp?v=2',
   '/assets/ranks/rank_1_taktgeber.webp',
   '/assets/ranks/rank_2_maschine.webp',
   '/assets/ranks/rank_3_unaufhaltsam.webp',
