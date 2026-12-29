@@ -319,8 +319,8 @@ document.addEventListener('click',e=>{
   }
   if(d.gengoal){triggerHaptic('tick');state.genCfg.goal=d.gengoal;state.genOpen=true;renderGeneratorCard();return;}
   if(d.genmin!==undefined){triggerHaptic('tick');state.genCfg.minutes=+d.genmin;state.genOpen=true;renderGeneratorCard();return;}
-  if(d.gengo){triggerHaptic('medium');applyGeneratedWorkout();return;}
-  if(d.qpre){triggerHaptic('medium');applyQuickPreset(d.qpre);return;}
+  if(d.gengo){triggerHaptic('medium');applyGeneratedWorkout();showView('train');return;}
+  if(d.qpre){triggerHaptic('medium');applyQuickPreset(d.qpre);showView('train');return;}
   if(d.pwainstall){triggerHaptic('medium');triggerPwaInstall();return;}
   if(d.stepex!==undefined){
     e.stopPropagation();

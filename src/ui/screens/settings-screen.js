@@ -179,6 +179,8 @@ export function renderSet(){
   $('#sh').hidden=p==='main';
   $('#sback').hidden=p==='main';
   $('#stitle').textContent=T[p]||t('settings.title');
+  const backupCard=$('#backup-card');
+  if(backupCard)backupCard.hidden=p!=='main';
   let h='';
   if(p==='main'){
     h+='<div class="stabs">'+[['design',t('settings.tabDesign')],['ton',t('settings.tabTon')],['train',t('settings.tabTrain')],['info',t('settings.tabInfo')]].map(([k,n])=>`<button data-st="${k}" class="${state.sp.tab===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABI[k]}</svg><span>${esc(n)}</span></button>`).join('')+'</div>';

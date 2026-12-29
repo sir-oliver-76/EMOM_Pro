@@ -54,6 +54,7 @@ export const state = {
   armDelTimer: null,
 
   // UI & navigation runtime state
+  activeView: 'train',
   sp: { page: 'main', tab: 'design' },
   tt: null,
   lastTipIdx: -1,

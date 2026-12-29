@@ -45,35 +45,49 @@ export function bindNavigationHooks(nextHooks = {}) {
   hooks = Object.assign({}, hooks, nextHooks);
 }
 
+export const NAV_VIEWS = Object.freeze(['train', 'work', 'progress', 'rewards', 'set']);
+
 export function showView(v) {
-  for (const k of ['train', 'work', 'set']) {
+  const next = NAV_VIEWS.includes(v) ? v : 'train';
+  const sameView = state.activeView === next;
+  state.activeView = next;
+  for (const k of NAV_VIEWS) {
     const viewEl = $('#v-' + k);
-    if (viewEl) viewEl.hidden = k !== v;
+    if (viewEl) viewEl.hidden = k !== next;
   }
   document.querySelectorAll('#nav button').forEach((b) => {
-    const active = b.dataset.view === v;
+    const active = b.dataset.view === next;
     b.classList.toggle('on', active);
     b.setAttribute('aria-current', active ? 'page' : 'false');
   });
-  if (v === 'train') {
+  if (next === 'train') {
     hooks.pickWorkoutTip?.(true);
     hooks.render?.();
     hooks.renderStatusBar?.();
   }
-  if (v === 'work') {
-    hooks.renderAthleteCard?.();
+  if (next === 'work') {
+    hooks.renderGeneratorCard?.();
+    hooks.renderQuickPresets?.();
     hooks.wRender?.();
+  }
+  if (next === 'progress') {
+    hooks.renderProgressSummary?.();
     hooks.renderHistoryCount?.();
     hooks.renderCalendarSummarySub?.();
+  }
+  if (next === 'rewards') {
+    hooks.renderAthleteCard?.();
     hooks.renderAchievementsCard?.();
+  }
+  if (next === 'set') {
+    if (sameView && state.sp.page !== 'main') {
+      state.sp.page = 'main';
+    }
+    hooks.renderSet?.();
     hooks.renderBackupReminder?.();
   }
-  if (v === 'set') {
-    state.sp.page = 'main';
-    hooks.renderSet?.();
-  }
   hooks.resetMainScroll?.();
-  emit('view:change', { view: v });
+  emit('view:change', { view: next });
 }
 
 export function openSettings() {

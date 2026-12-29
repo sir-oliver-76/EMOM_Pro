@@ -3,10 +3,11 @@
  * asset preloading, and service worker registration.
  */
 import { state } from '../core/state.js';
-import { $, toLocalDayKey } from '../core/utils.js';
+import { $, esc, toLocalDayKey } from '../core/utils.js';
 import { emit } from '../core/events.js';
 import {
   EmomI18n,
+  PRESETS_KEY,
   loadInitialCfg,
   save,
   syncStaticI18n,
@@ -20,10 +21,10 @@ import { bindPwaEvents } from '../platform/notifications.js';
 import { refitActiveRun, syncRunQuickAudio, syncRunModeLabel, syncRunCueLine, renderRunQuickSheet } from '../timer/timer-display.js';
 import { bindTimerControls } from '../timer/timer-engine.js';
 import { renderGeneratorCard } from '../workouts/workout-generator.js';
-import { renderQuickPresets } from '../workouts/workout-library.js';
-import { renderPickGroups } from '../workouts/custom-exercises.js';
+import { renderQuickPresets, ensurePresetWorkouts } from '../workouts/workout-library.js';
+import { openPick, renderPickGroups } from '../workouts/custom-exercises.js';
 import { wRender } from '../workouts/saved-workouts.js';
-import { findHistoryEntry, restartWorkoutFromDetail } from '../workouts/workout-history.js';
+import { loadHistory, findHistoryEntry, restartWorkoutFromDetail } from '../workouts/workout-history.js';
 import { GamificationEngine, bindGamificationControls } from '../gamification/challenges.js';
 import {
   ACH_CREST_IMAGES,
@@ -90,6 +91,7 @@ export function applyLanguageChange(pref) {
   safeRun(wRender);
   safeRun(() => GamificationEngine.renderStatusBar());
   safeRun(() => GamificationEngine.renderAthleteCard());
+  safeRun(renderProgressSummary);
   safeRun(renderHistoryCount);
   safeRun(renderCalendarSummarySub);
   safeRun(renderAchievementsCard);
@@ -191,7 +193,23 @@ export function warmEmomAssets() {
   } catch (_) {}
 }
 
+export function renderProgressSummary() {
+  const el = $('#prog-summary');
+  if (!el) return;
+  const list = loadHistory();
+  const totalSessions = list.length;
+  const totalSec = list.reduce((acc, item) => acc + Math.max(0, Number(item && item.durationSec) || 0), 0);
+  const totalMin = Math.round(totalSec / 60);
+  const totalXp = list.reduce((acc, item) => acc + Math.max(0, Number(item && item.xpEarned) || 0), 0);
+  el.innerHTML = `
+    <div class="prog-kpi"><b>${esc(String(totalSessions))}</b><span>${esc(t('progressSec.sessions'))}</span></div>
+    <div class="prog-kpi"><b>${esc(String(totalMin))}</b><span>${esc(t('progressSec.minutes'))}</span></div>
+    <div class="prog-kpi"><b>${esc(String(totalXp))}</b><span>${esc(t('progressSec.xp'))}</span></div>`;
+}
+
 function bindModalListeners() {
+  const exLibBtn = $('#exlib-open');
+  if (exLibBtn) exLibBtn.onclick = () => { triggerHaptic('tick'); openPick(-1); };
   const histOpenBtn = $('#hist-open');
   if (histOpenBtn) histOpenBtn.onclick = openHistoryModal;
   const statOpenBtn = $('#stat-open');
@@ -412,6 +430,13 @@ function bindTouchGuards() {
 export async function initApp() {
   state.cfg = loadInitialCfg();
 
+  // Ensure default preset workouts exist once all modules are initialized
+  try {
+    const hadPresetsFlag = Boolean(localStorage.getItem(PRESETS_KEY));
+    ensurePresetWorkouts({ saveIfChanged: true });
+    if (!hadPresetsFlag) localStorage.setItem(PRESETS_KEY, '1');
+  } catch (_) {}
+
   // Preload active locale JSON dictionaries before first render
   try {
     await Promise.all([EmomI18n.load('de'), EmomI18n.load('en')]);
@@ -420,8 +445,11 @@ export async function initApp() {
   bindNavigationHooks({
     pickWorkoutTip,
     render,
+    renderGeneratorCard,
+    renderQuickPresets,
     renderStatusBar: () => GamificationEngine.renderStatusBar(),
     renderAthleteCard: () => GamificationEngine.renderAthleteCard(),
+    renderProgressSummary,
     wRender,
     renderHistoryCount,
     renderCalendarSummarySub,
@@ -460,6 +488,8 @@ export async function initApp() {
   warmEmomAssets();
   GamificationEngine.renderStatusBar();
   GamificationEngine.renderAthleteCard();
+  renderProgressSummary();
+  renderHistoryCount();
   renderCalendarSummarySub();
   reconcileAchievementsWithHistory({ awardBonus: false });
   renderAchievementsCard();

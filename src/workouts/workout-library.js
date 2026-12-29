@@ -151,8 +151,3 @@ export function ensurePresetWorkouts(opts={}){
   if(changed&&saveIfChanged)saveW();
   return changed;
 }
-try{
-  const hadPresetsFlag=Boolean(localStorage.getItem(PRESETS_KEY));
-  ensurePresetWorkouts({saveIfChanged:true});
-  if(!hadPresetsFlag)localStorage.setItem(PRESETS_KEY,'1');
-}catch(e){}

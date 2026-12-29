@@ -7,7 +7,23 @@
     "menu": "Main menu",
     "train": "Train",
     "work": "Workouts",
+    "progress": "Progress",
+    "rewards": "Rewards",
     "set": "Settings"
+  },
+  "progressSec": {
+    "title": "Progress",
+    "sub": "History, calendar & development",
+    "sessions": "Sessions",
+    "minutes": "Minutes trained",
+    "xp": "XP earned",
+    "activities": "Activities"
+  },
+  "rewardsSec": {
+    "title": "Rewards",
+    "sub": "Level, ranks, streaks & achievements",
+    "exLibTitle": "Exercise library",
+    "exLibSub": "Browse & create custom exercises"
   },
   "mode": {
     "emom": "EMOM",

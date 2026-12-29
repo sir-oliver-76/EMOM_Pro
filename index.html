@@ -36,6 +36,14 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5v15M17.5 4.5v15M2.5 7.5v9M21.5 7.5v9M6.5 12h11"/></svg>
       <span data-i18n="nav.work">Workouts</span>
     </button>
+    <button data-view="progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      <span data-i18n="nav.progress">Fortschritt</span>
+    </button>
+    <button data-view="rewards">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4"/><path d="M8 20h8"/></svg>
+      <span data-i18n="nav.rewards">Rewards</span>
+    </button>
     <button data-view="set">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span data-i18n="nav.set">Einstellungen</span>
@@ -47,7 +55,6 @@
 
   <div id="v-train">
     <div class="training-hero hero-container">
-      <section id="gam-bar" class="gam-bar" aria-label="Trainingsstatus" data-i18n-aria="train.statusAria"></section>
       <header class="hero">
       <div class="hero-txt">
         <div class="hero-brand">
@@ -445,19 +452,18 @@
       </header>
     </div>
 
-    <div id="gen-wrap"></div>
-    <div id="qpre-wrap"></div>
     <div class="tabs" id="tabs"></div>
     <div id="cfg"></div>
   </div>
 
   <div id="v-work" hidden>
-    <section id="gam-athlete" aria-label="Athleten-Status" data-i18n-aria="work.athleteAria"></section>
-
     <div class="wk-head">
       <div class="wk-title" data-i18n="work.title">Deine Workouts</div>
       <div class="wk-sub" id="wcount"></div>
     </div>
+    <div id="gen-wrap"></div>
+    <div id="qpre-wrap"></div>
+
     <div id="wlist"></div>
 
     <section class="card">
@@ -467,6 +473,26 @@
         <button class="sbtn" id="wsave" data-i18n="common.save">Speichern</button>
       </div>
     </section>
+
+    <button type="button" class="hist-entry-card" id="exlib-open">
+      <span class="hist-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+      <span class="hist-entry-txt">
+        <b data-i18n="rewardsSec.exLibTitle">Übungsbibliothek</b>
+        <small data-i18n="rewardsSec.exLibSub">Übungen ansehen &amp; eigene anlegen</small>
+      </span>
+      <i class="chev" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div id="v-progress" hidden role="region" aria-label="Fortschritt" data-i18n-aria="progressSec.title">
+    <div class="wk-head">
+      <div class="wk-title" data-i18n="progressSec.title">Fortschritt</div>
+      <div class="wk-sub" data-i18n="progressSec.sub">Historie, Kalender &amp; Entwicklung</div>
+    </div>
+
+    <section class="prog-summary" id="prog-summary" aria-label="Trainingsübersicht" data-i18n-aria="progressSec.title"></section>
 
     <button type="button" class="hist-entry-card stat-entry-card" id="hist-open">
       <span class="hist-ico" aria-hidden="true">
@@ -500,8 +526,17 @@
       </span>
       <i class="chev" aria-hidden="true"></i>
     </button>
+  </div>
 
-    <details class="ach-card" id="ach-card">
+  <div id="v-rewards" hidden role="region" aria-label="Rewards" data-i18n-aria="rewardsSec.title">
+    <div class="wk-head">
+      <div class="wk-title" data-i18n="rewardsSec.title">Rewards</div>
+      <div class="wk-sub" data-i18n="rewardsSec.sub">Level, Ränge, Streaks &amp; Erfolge</div>
+    </div>
+
+    <section id="gam-athlete" aria-label="Athleten-Status" data-i18n-aria="work.athleteAria"></section>
+
+    <details class="ach-card" id="ach-card" open>
       <summary class="ach-sum">
         <span class="hist-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4"/><path d="M8 20h8"/></svg>
@@ -515,7 +550,14 @@
       </summary>
       <div class="ach-body" id="ach-body"></div>
     </details>
+  </div>
 
+  <div id="v-set" hidden role="region" aria-label="Einstellungen" data-i18n-aria="settings.title">
+    <header class="sh" id="sh" hidden>
+      <b id="stitle" data-i18n="settings.title">Einstellungen</b>
+      <button type="button" class="rank-gal-x" id="sback" aria-label="Schließen" data-i18n-aria="common.close">✕</button>
+    </header>
+    <div class="sbody" id="sbody"></div>
     <section class="card" id="backup-card" style="margin-top:12px">
       <div class="io-head">
         <div class="exh" data-i18n="backup.title">Fortschritt &amp; Daten sichern</div>
@@ -536,14 +578,6 @@
       <p class="io-note" data-i18n="backup.note">Lokal gespeichert.</p>
       <input type="file" id="wfile" accept=".json,application/json" hidden>
     </section>
-  </div>
-
-  <div id="v-set" hidden role="region" aria-label="Einstellungen" data-i18n-aria="settings.title">
-    <header class="sh" id="sh" hidden>
-      <b id="stitle" data-i18n="settings.title">Einstellungen</b>
-      <button type="button" class="rank-gal-x" id="sback" aria-label="Schließen" data-i18n-aria="common.close">✕</button>
-    </header>
-    <div class="sbody" id="sbody"></div>
   </div>
 </main>
 
