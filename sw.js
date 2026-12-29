@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.5-r2';
+const CACHE_NAME = 'emom-pro-static-v0.9.5-mod2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,6 +7,9 @@ const STATIC_ASSETS = [
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
+  '/src/styles.css',
+  '/src/app/main.js',
+  '/src/app/app.js',
   '/src/i18n/index.js',
   '/src/i18n/de.json',
   '/src/i18n/en.json',
@@ -81,7 +84,24 @@ self.addEventListener('fetch', (event) => {
   }
 
   const isAssetPath = url.pathname.startsWith('/assets/');
+  const isSrcModule = url.pathname.startsWith('/src/') && /\.(?:js|css|json)$/i.test(url.pathname);
   const isStaticListed = STATIC_ASSETS.includes(url.pathname);
+
+  // /src/* JS/CSS/JSON modules: network-first with offline cache fallback so code updates always take effect immediately
+  if (isSrcModule) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
 
   // Same-origin static assets & /assets/* images: cache-first with background refresh
   event.respondWith(

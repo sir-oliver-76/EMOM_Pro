@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -c server.js && mkdir -p www www/src && rm -rf www/assets && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png www/ && cp -r src/i18n www/src/ && cp -r assets www/",
-    "lint": "node -c server.js"
+    "build": "node -c server.js && mkdir -p www www/src && rm -rf www/assets www/src/* && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png www/ && cp -r src/. www/src/ && cp -r assets www/",
+    "lint": "node -c server.js && find src -name '*.js' -exec node --check {} +"
   },
   "dependencies": {
     "express": "^4.21.2",
