@@ -24,7 +24,7 @@ import { triggerHaptic } from "../audio/haptics.js";
 import { startSndId, finalSndId } from "../audio/audio-manager.js";
 import { fmt } from "./utils.js";
 import { APP_VERSION } from "../data/defaults.js";
-import { LAYOUTS, FONTS, NUMS } from "../ui/theme.js";
+import { LAYOUTS, ALL_FONTS, NUMS } from "../ui/theme.js";
 
 export function getLastBackupAt(){
   try{
@@ -120,7 +120,7 @@ export function sanitizeCfgBackup(raw){
   const rawNum=normKey(s.num);
   const rawMode=normKey(s.mode);
   const out={
-    font:rawFont&&FONTS.some(f=>f[0]===rawFont)?rawFont:def.font,
+    font:rawFont&&ALL_FONTS.some(f=>f[0]===rawFont)?rawFont:def.font,
     lang:EmomI18n.normalizePref(s.lang),
     vol:Math.round(clamp(s.vol,def.vol,0,1)*100)/100,
     signalVol:clampStep(s.signalVol,def.signalVol,0.2,1.5,20),

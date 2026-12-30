@@ -3,7 +3,7 @@
  */
 import { state } from "../core/state.js";
 import { normHex6, lum, onc } from "../core/utils.js";
-import { syncRunPhaseColor } from "../timer/timer-display.js";
+import { syncRunPhaseColor, fitTimeDisplay } from "../timer/timer-display.js";
 import { isAppStandalone } from "../platform/notifications.js";
 import { makeAppIcon } from "./components/icons.js";
 import { $ } from "../core/utils.js";
@@ -24,15 +24,18 @@ export const LAYOUTS=[
 ];
 export const FONTS=[
   ['grotesk','Modern','Space Grotesk',"'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1,false],
-  ['bebas','Kompakt','Bebas Neue',"'Bebas Neue','Oswald','DIN Condensed','Avenir Next Condensed','Arial Narrow',Impact,sans-serif",1.12,true],
-  ['anton','Plakativ','Anton',"'Anton',Impact,'Arial Black',sans-serif",1.04,true],
-  ['chakra','Cyber','Chakra Petch',"'Chakra Petch','Rajdhani',system-ui,sans-serif",1.02,false],
-  ['oswald','Sport','Oswald',"'Oswald','DIN Condensed','Avenir Next Condensed','Arial Narrow',sans-serif",1,false],
-  ['sys','Standard','Systemschrift',"system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1,false],
-  ['barlow','Schmal','Barlow Condensed',"'Barlow Condensed','Oswald','DIN Condensed','Avenir Next Condensed','Arial Narrow',sans-serif",1.08,false],
-  ['rajdhani','Technisch','Rajdhani',"'Rajdhani','Avenir Next Condensed','Arial Narrow',system-ui,sans-serif",1.08,false],
-  ['orbitron','Futuristisch','Orbitron',"'Orbitron','Eurostile','Arial Black',system-ui,sans-serif",.88,false]
+  ['chakra','Cyber','Chakra Petch',"'Chakra Petch',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1.02,false],
+  ['orbitron','Futuristisch','Orbitron',"'Orbitron',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",.9,false],
+  ['oxanium','Präzise','Oxanium',"'Oxanium',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1,false],
+  ['sora','Geometrisch','Sora',"'Sora',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",.96,false],
+  ['exo2','Dynamisch','Exo 2',"'Exo 2',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1.01,false],
+  ['audiowide','Arcade','Audiowide',"'Audiowide',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",.92,false]
 ];
+export const LEGACY_FONTS=[
+  ['sys','Standard','Systemschrift',"system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1,false],
+  ['oswald','Sport','Oswald',"'Oswald',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",1,false]
+];
+export const ALL_FONTS=[...FONTS,...LEGACY_FONTS];
 export const SW=[['Lila','#9B7BFF'],['Dark Platinum','#64748B'],['Rot','#EF4444'],['Eisblau','#38BDF8'],['Amber','#F59E0B'],['Volt','#A3E635']];
 
 export const THEME_PRESETS={
@@ -120,8 +123,8 @@ export function applyTheme(){
   r.dataset.num=state.cfg.num;r.dataset.layout=state.cfg.layout;
   r.dataset.cues=state.cfg.showCues===false?'0':'1';
   r.dataset.pacingSector=state.cfg.showPacingSector===false?'0':'1';
-  const FO=FONTS.find(f=>f[0]===state.cfg.font)||FONTS[0];
-  state.cfg.font=FO[0];st.setProperty('--font',FO[3]);st.setProperty('--fs',FO[4]);
+  const FO=ALL_FONTS.find(f=>f[0]===state.cfg.font)||FONTS[0];
+  state.cfg.font=FO[0];r.dataset.font=FO[0];st.setProperty('--font',FO[3]);st.setProperty('--fs',FO[4]);
   if(FO[5])r.dataset.up='1';else r.removeAttribute('data-up');
   const tonePhase=(hex,k)=>{
     const h=normHex6(hex);if(!h)return hex;
@@ -138,6 +141,7 @@ export function applyTheme(){
     st.setProperty('--t-'+k,onc(disp));
   }
   if(typeof syncRunPhaseColor==='function')syncRunPhaseColor();
+  if(typeof fitTimeDisplay==='function')fitTimeDisplay(true);
 }
 
 export const THEMES=[['obsidian-violet','Obsidian / Violet'],['carbon','Carbon / Signal'],['ice','Ice / Steel'],['amber','Amber / Forge'],['acid','Acid / Volt']];

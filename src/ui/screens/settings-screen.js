@@ -13,7 +13,7 @@ import { START_SOUNDS, FINAL_SOUNDS, startSndId, finalSndId, clampSignalVol, cla
 import { vlist } from "../../audio/voice.js";
 import { WakeLockManager } from "../../platform/wake-lock.js";
 import { isAppStandalone, isIosDevice, triggerPwaInstall } from "../../platform/notifications.js";
-import { LAYOUTS, FONTS, SW, THEMES, NUMS, RATES, PREPS, THEME_PRESETS, resolveThemeId, selectThemePreset, applyTheme } from "../theme.js";
+import { LAYOUTS, FONTS, ALL_FONTS, SW, THEMES, NUMS, RATES, PREPS, THEME_PRESETS, resolveThemeId, selectThemePreset, applyTheme } from "../theme.js";
 import { cloneHeroLogoHtml, getInfoIconUrl, TABI, NOTE, SPK1, SPK2, iconMatrixHtml } from "../components/icons.js";
 import { showView } from "../../app/navigation.js";
 import { getBackupReminderStatus, buildFullStorageSnapshot, markBackupSynced } from "../../core/storage.js";
@@ -230,7 +230,7 @@ export function renderSet(){
         +tog('showPacingSector',state.cfg.showPacingSector!==false,t('settings.pacingSector'),t('settings.pacingSectorSub'))
         +`<span class="theme-sec-lbl">${esc(t('settings.secTypeIntro'))}</span>`
         +goRow('num',t('settings.numStyle'),t('num.'+state.cfg.num))
-        +goRow('font',t('settings.font'),(()=>{const fo=FONTS.find(f=>f[0]===state.cfg.font)||FONTS[0];return fontLabel(fo[0],fo[1]);})())
+        +goRow('font',t('settings.font'),(()=>{const fo=ALL_FONTS.find(f=>f[0]===state.cfg.font)||FONTS[0];return fontLabel(fo[0],fo[1]);})())
         +tog('intro',state.cfg.intro,t('settings.intro'))
         +`<button class="srow rst" data-act="dreset"><span>${esc(t('settings.resetDesign'))}</span></button>`;
     }else if(state.sp.tab==='info')h+=infoHtml();

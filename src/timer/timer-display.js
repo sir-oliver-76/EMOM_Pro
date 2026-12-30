@@ -345,6 +345,70 @@ export function renderDotMatrixTime(text){
   const totalH=rows*pitch+2;
   return `<svg class="dm-svg" viewBox="0 0 ${totalW} ${totalH}" role="img" aria-label="${esc(str)}" preserveAspectRatio="xMidYMid meet">${parts.join('')}</svg>`;
 }
+const RING_TIME_WIDTH_RATIO={
+  ring:0.74,
+  combo:0.74,
+  carbonring:0.72,
+  warp:0.72,
+  eclipse:0.74
+};
+let _timeFitKey='';
+let _timeFitBound=false;
+function ensureTimeFitListeners(){
+  if(_timeFitBound||typeof window==='undefined')return;
+  _timeFitBound=true;
+  window.addEventListener('resize',()=>{_timeFitKey='';fitTimeDisplay(true);},{passive:true});
+  if(document.fonts&&document.fonts.ready){
+    document.fonts.ready.then(()=>{_timeFitKey='';fitTimeDisplay(true);}).catch(()=>{});
+  }
+  if(document.fonts&&typeof document.fonts.addEventListener==='function'){
+    document.fonts.addEventListener('loadingdone',()=>{_timeFitKey='';fitTimeDisplay(true);});
+  }
+}
+export function fitTimeDisplay(force=false){
+  ensureTimeFitListeners();
+  const el=$('#time');
+  if(!el)return;
+  const lay=state.cfg.layout||'ring';
+  if(isDotMatrixLayout(lay)){
+    el.style.fontSize='';
+    _timeFitKey='';
+    return;
+  }
+  const tw=$('#tw')||el.parentElement;
+  const twW=tw?tw.clientWidth:0;
+  if(!twW){_timeFitKey='';return;}
+  const txt=el.textContent||'';
+  if(!txt){el.style.fontSize='';_timeFitKey='';return;}
+  const ratio=Object.prototype.hasOwnProperty.call(RING_TIME_WIDTH_RATIO,lay)?RING_TIME_WIDTH_RATIO[lay]:0.92;
+  const maxW=Math.max(60,twW*ratio);
+  const key=`${lay}|${state.cfg.font||''}|${state.cfg.num||''}|${txt.length}|${Math.round(maxW)}`;
+  if(!force&&key===_timeFitKey){
+    // Guard against proportional fonts where e.g. 0:48 is slightly wider than 0:11.
+    const rng=document.createRange();
+    rng.selectNodeContents(el);
+    const curW=rng.getBoundingClientRect().width;
+    if(curW<=maxW+0.5)return;
+  }
+  el.style.fontSize='';
+  const basePx=parseFloat(getComputedStyle(el).fontSize)||48;
+  const rng=document.createRange();
+  rng.selectNodeContents(el);
+  const rawW=rng.getBoundingClientRect().width;
+  if(rawW>maxW&&maxW>0){
+    let sz=Math.max(18,Math.floor(basePx*(maxW/rawW)*0.96*10)/10);
+    el.style.fontSize=sz+'px';
+    let guard=0;
+    while(guard<8){
+      rng.selectNodeContents(el);
+      if(rng.getBoundingClientRect().width<=maxW)break;
+      sz=Math.max(18,Math.round((sz-1)*10)/10);
+      el.style.fontSize=sz+'px';
+      guard++;
+    }
+  }
+  _timeFitKey=key;
+}
 export function updateTimeDisplay(text){
   const el=$('#time');if(!el)return;
   const s=String(text||'0:00');
@@ -354,9 +418,12 @@ export function updateTimeDisplay(text){
       el.dataset.dmVal=s;
       el.setAttribute('aria-label',s);
     }
+    el.style.fontSize='';
+    _timeFitKey='';
   }else{
     if(el.dataset.dmVal){delete el.dataset.dmVal;el.removeAttribute('aria-label');}
     el.textContent=s;
+    fitTimeDisplay(false);
   }
 }
 export function setRingProgress(fracRemaining,totalFracRemaining){

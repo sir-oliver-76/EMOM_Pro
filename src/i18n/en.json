@@ -1012,14 +1012,14 @@
   },
   "font": {
     "grotesk": "Modern",
-    "bebas": "Compact",
-    "anton": "Impact",
     "chakra": "Cyber",
-    "oswald": "Sport",
+    "orbitron": "Futuristic",
+    "oxanium": "Precision",
+    "sora": "Geometric",
+    "exo2": "Dynamic",
+    "audiowide": "Arcade",
     "sys": "Default",
-    "barlow": "Narrow",
-    "rajdhani": "Tech",
-    "orbitron": "Futuristic"
+    "oswald": "Sport"
   },
   "swatch": {
     "purple": "Purple",
