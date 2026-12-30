@@ -35,27 +35,29 @@ import { VOICE_DISABLED, START_SND_KEY, FINAL_SND_KEY, TIMER_LAYOUT_KEY } from "
 export function render(){
   $('#tabs').innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" class="${k===state.cfg.mode?'on':''}">${esc(modeLabel(k))}</button>`).join('');
   const c=state.cfg[state.cfg.mode],E=names(),hd=$('#hdesc');
-  let desc='';
-  const line=(...parts)=>`<span class="hero-line">${parts.join('')}</span>`;
-  const unit=txt=>`<span class="hero-unit">${txt}</span>`;
-  const sep='<span class="hero-sep" aria-hidden="true">·</span>';
-  const secU=esc(t('common.secUnit'));
-  if(state.cfg.mode==='emom'){
-    const exTxt=tp('unit.exercise',E.length);
-    const line1=c.re?line(unit(exTxt),sep,unit(`${c.iv} ${secU}`),sep,unit(t('train.heroRestShort',{s:c.re}))):line(unit(exTxt),sep,unit(`${c.iv} ${secU}`));
-    const line2=line(unit(tp('unit.round',c.d)));
-    desc=line1+line2;
-  }else if(state.cfg.mode==='tab'&&state.activeGenMix){
-    desc=line(unit(`${modeLabel('mix')}: ${modeLabel('emom')} ${state.activeGenMix.emom.iv}/${state.activeGenMix.emom.re}s`),sep,unit(`${modeLabel('tab')} ${state.activeGenMix.tab.w}/${state.activeGenMix.tab.re}s`))+line(unit(tp('unit.round',state.activeGenMix.d)));
-  }else if(state.cfg.mode==='tab'){
-    desc=line(unit(t('train.heroWork',{s:c.w})),sep,unit(t('train.heroRest',{s:c.re})))+line(unit(tp('unit.round',c.d)));
-  }else if(state.cfg.mode==='amrap'){
-    const exTxt=tp('unit.exercise',E.length);
-    desc=line(unit(exTxt),sep,unit(t('train.heroMaxRounds')))+line(unit(tp('unit.minute',c.m)));
-  }else{
-    desc=line(unit(t('train.heroOneShot')))+line(unit(t('train.heroSetRests')));
+  if(hd){
+    let desc='';
+    const line=(...parts)=>`<span class="hero-line">${parts.join('')}</span>`;
+    const unit=txt=>`<span class="hero-unit">${txt}</span>`;
+    const sep='<span class="hero-sep" aria-hidden="true">·</span>';
+    const secU=esc(t('common.secUnit'));
+    if(state.cfg.mode==='emom'){
+      const exTxt=tp('unit.exercise',E.length);
+      const line1=c.re?line(unit(exTxt),sep,unit(`${c.iv} ${secU}`),sep,unit(t('train.heroRestShort',{s:c.re}))):line(unit(exTxt),sep,unit(`${c.iv} ${secU}`));
+      const line2=line(unit(tp('unit.round',c.d)));
+      desc=line1+line2;
+    }else if(state.cfg.mode==='tab'&&state.activeGenMix){
+      desc=line(unit(`${modeLabel('mix')}: ${modeLabel('emom')} ${state.activeGenMix.emom.iv}/${state.activeGenMix.emom.re}s`),sep,unit(`${modeLabel('tab')} ${state.activeGenMix.tab.w}/${state.activeGenMix.tab.re}s`))+line(unit(tp('unit.round',state.activeGenMix.d)));
+    }else if(state.cfg.mode==='tab'){
+      desc=line(unit(t('train.heroWork',{s:c.w})),sep,unit(t('train.heroRest',{s:c.re})))+line(unit(tp('unit.round',c.d)));
+    }else if(state.cfg.mode==='amrap'){
+      const exTxt=tp('unit.exercise',E.length);
+      desc=line(unit(exTxt),sep,unit(t('train.heroMaxRounds')))+line(unit(tp('unit.minute',c.m)));
+    }else{
+      desc=line(unit(t('train.heroOneShot')))+line(unit(t('train.heroSetRests')));
+    }
+    hd.innerHTML=desc;
   }
-  hd.innerHTML=desc;
 
   let h='<section class="card">';
   if(state.cfg.mode==='emom'||state.cfg.mode==='tab'){

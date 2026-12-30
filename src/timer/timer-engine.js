@@ -45,8 +45,112 @@ import { getAudioContext } from "../audio/audio-manager.js";
 let workoutRunId = 0;
 let _lastAudioKeepAliveAt = 0;
 let finishCuePlayedForRun = -1;
+let rafId = null;
+let lastDisplayedFrac = 0;
+let sweepAnim = null;
+
+function prefersReducedMotion(){
+  try{
+    return Boolean(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }catch(_){
+    return false;
+  }
+}
+
+function clearSweep(){
+  sweepAnim=null;
+}
+
+function beginTachoSweep(fromFrac,targetFrac,phaseMs,nowPerf){
+  if(prefersReducedMotion()||phaseMs<=0){
+    clearSweep();
+    return;
+  }
+  const startF=Math.max(0,Math.min(1,Number.isFinite(fromFrac)?fromFrac:0));
+  const targetF=Math.max(0,Math.min(1,Number.isFinite(targetFrac)?targetFrac:1));
+  const delta=Math.abs(targetF-startF);
+  if(delta<0.025){
+    clearSweep();
+    return;
+  }
+  const baseDur=Math.round(360*(0.58+0.42*Math.min(1,delta)));
+  const durationMs=Math.min(baseDur,Math.max(150,Math.round(phaseMs*0.25)));
+  sweepAnim={from:startF,startPerf:Number.isFinite(nowPerf)?nowPerf:performance.now(),durationMs};
+}
+
+function computeDisplayFrac(realFrac,nowPerf){
+  if(!sweepAnim)return realFrac;
+  const elapsed=Math.max(0,nowPerf-sweepAnim.startPerf);
+  if(elapsed>=sweepAnim.durationMs){
+    sweepAnim=null;
+    return realFrac;
+  }
+  const p=elapsed/sweepAnim.durationMs;
+  const eased=1-Math.pow(1-p,4);
+  return Math.max(0,Math.min(1,sweepAnim.from+(realFrac-sweepAnim.from)*eased));
+}
+
+function stopVisualLoop(){
+  if(rafId!==null&&typeof cancelAnimationFrame==='function'){
+    cancelAnimationFrame(rafId);
+  }
+  rafId=null;
+}
+
+function startVisualLoop(){
+  stopVisualLoop();
+  if(typeof requestAnimationFrame!=='function')return;
+  const step=()=>{
+    rafId=null;
+    if(!state.timerRunning||state.paused||state.finished)return;
+    tick();
+    if(state.timerRunning&&!state.paused&&!state.finished){
+      rafId=requestAnimationFrame(step);
+    }
+  };
+  rafId=requestAnimationFrame(step);
+}
+
+function clampRemMs(p,rawRemMs){
+  const capMs=Math.max(0,(Number(p&&p.d)||0)*1000);
+  if(!Number.isFinite(rawRemMs))return capMs;
+  return Math.max(0,Math.min(capMs,rawRemMs));
+}
+
+function renderTimerFrame(p,rawRemMs,{forceText=false,nowPerf=performance.now()}={}){
+  if(!p)return {remMs:0,remSec:0,sec:0,done:0};
+  const remMs=clampRemMs(p,rawRemMs);
+  const remSec=remMs/1000;
+  const durSec=Math.max(0,Number(p.d)||0);
+  const frac=durSec>0?remSec/durSec:0;
+  const displayFrac=computeDisplayFrac(frac,nowPerf);
+  const done=getTrainingElapsedSec(state.ph,state.idx,remSec);
+  lastDisplayedFrac=displayFrac;
+  setRingProgress(displayFrac,state.total>0?(state.total-done)/state.total:0);
+  const barEl=$('#bar');
+  const sg=barEl&&barEl.children?barEl.children[state.idx]:null;
+  if(sg&&sg.firstChild){
+    sg.firstChild.style.width=(Math.max(0,Math.min(100,(1-frac)*100))).toFixed(3)+'%';
+  }
+  const sec=durSec>0?Math.max(0,Math.min(durSec,Math.ceil(remMs/1000))):0;
+  if(forceText||sec!==state.lastSec){
+    updateTimeDisplay(fmt(sec));
+    const remTotalSec=Math.max(0,Math.ceil(state.total-done));
+    const totEl=$('#tot');
+    if(totEl){
+      totEl.textContent=fmtRunTot(remTotalSec);
+      totEl.setAttribute('aria-label',t('timer.totalLeft',{time:fmt(remTotalSec)}));
+    }
+    syncEclipseHud(remSec,done);
+    syncWarpHud(remSec,done);
+  }
+  return {remMs,remSec,sec,done};
+}
 
 export function resetTimerSessionState(){
+  stopVisualLoop();
+  clearSweep();
+  lastDisplayedFrac=0;
   clearInterval(state.iv);state.iv=null;state.timerRunning=false;
   if(typeof state.stArm!=='undefined'&&state.stArm){clearTimeout(state.stArm);state.stArm=null;}
   state.ph=[];state.idx=0;state.end=0;state.remMs=0;state.lastSec=null;state.total=0;state.rounds=0;
@@ -87,16 +191,15 @@ export function flushPhaseTiming(completedNaturally){
 
 export function startPhase(i){
   state.idx=i;const p=state.ph[i];
-  const priorDone=getTrainingElapsedSec(state.ph,i,p?p.d:0);
+  const nowPerf=performance.now();
+  const phaseMs=Math.max(0,(Number(p&&p.d)||0)*1000);
   renderTelemetryTicks(p.d);
-  setRingProgress(1,state.total>0?(state.total-priorDone)/state.total:1);
-  updateTimeDisplay(fmt(p.d));
   [...$('#bar').children].forEach((u,k)=>{u.firstChild.style.width=k<i?'100%':'0';});
-  state.end=performance.now()+p.d*1000;state.lastSec=null;
+  state.end=nowPerf+phaseMs;state.remMs=phaseMs;state.lastSec=null;
   if(state.workoutTiming){
     state.workoutTiming.phaseAccumulatedMs=0;
     if(p.t!=='prep'&&!state.paused){
-      state.workoutTiming.phaseActiveSince=performance.now();
+      state.workoutTiming.phaseActiveSince=nowPerf;
       state.workoutTiming.unpausedSinceWall=Date.now();
     }else{
       state.workoutTiming.phaseActiveSince=null;
@@ -107,7 +210,8 @@ export function startPhase(i){
   runEl.className=p.t;
   runEl.classList.toggle('is-paused',state.paused);
   syncRunPhaseColor();
-  syncEclipseHud(p.d,priorDone);syncWarpHud(p.d,priorDone);
+  beginTachoSweep(lastDisplayedFrac,1,phaseMs,nowPerf);
+  renderTimerFrame(p,phaseMs,{forceText:true,nowPerf});
   $('#lab').textContent=phaseLabel(p.label);
   syncRunModeLabel(p);
   syncRunQuickAudio();
@@ -156,33 +260,23 @@ export function startPhase(i){
 }
 export function tick(){
   if(state.paused||state.finished)return;
+  const nowPerf=performance.now();
   const _ac = getAudioContext();
-  if(state.cfg.beep&&_ac&&(performance.now()-_lastAudioKeepAliveAt>=15000)){
-    _lastAudioKeepAliveAt=performance.now();
+  if(state.cfg.beep&&_ac&&(nowPerf-_lastAudioKeepAliveAt>=15000)){
+    _lastAudioKeepAliveAt=nowPerf;
     if(_ac.state==='suspended'){try{_ac.resume().catch(()=>{});}catch(e){}}
     else if(_ac.state==='running')primeSilentAudioBuffer(_ac);
   }
   const p=state.ph[state.idx];
   if(!p)return;
-  const rem=state.end-performance.now();
+  const rem=state.end-nowPerf;
   if(rem<=0){next();return;}
-  const sec=Math.ceil(rem/1000);
-  const done=getTrainingElapsedSec(state.ph,state.idx,rem/1000);
-  setRingProgress(rem/1000/p.d,state.total>0?(state.total-done)/state.total:0);
-  const sg=$('#bar').children[state.idx];if(sg)sg.firstChild.style.width=((p.d-rem/1000)/p.d*100)+'%';
+  const {sec}=renderTimerFrame(p,rem,{nowPerf});
   if(sec===state.lastSec)return;
   const firstTick=state.lastSec===null;
   const skipFirst=firstTick&&(state.justStartedInitial||p.t!=='prep');
   if(firstTick)state.justStartedInitial=false;
   state.lastSec=sec;
-  updateTimeDisplay(fmt(sec));
-  const remTotalSec=Math.max(0,Math.ceil(state.total-done));
-  const totEl=$('#tot');
-  if(totEl){
-    totEl.textContent=fmtRunTot(remTotalSec);
-    totEl.setAttribute('aria-label',t('timer.totalLeft',{time:fmt(remTotalSec)}));
-  }
-  syncEclipseHud(rem/1000,done);syncWarpHud(rem/1000,done);
   if(sec<=3&&!skipFirst)playStartPhaseTone('countdown',{sec});
   else if(state.cfg.tick&&p.t!=='prep'&&!firstTick&&!skipFirst)beep(1500,.03,'tick');
   if(sec===10&&p.d>=20&&p.t!=='prep')say(p.t==='rest'?t('voice.almostNext'):t('voice.last10'));
@@ -205,7 +299,12 @@ export function next(wasSkipped){
 export async function finish(){
   if(state.finished)return;
   const myRun=workoutRunId;
+  stopVisualLoop();
+  clearSweep();
+  lastDisplayedFrac=0;
   clearInterval(state.iv);state.iv=null;state.finished=true;state.timerRunning=false;
+  setRingProgress(0,0);
+  updateTimeDisplay('0:00');
   if(state.stArm){clearTimeout(state.stArm);state.stArm=null;}
   let cuePromise=Promise.resolve(false);
   if(state.cfg.beep&&finishCuePlayedForRun!==myRun){
@@ -284,6 +383,10 @@ export async function finish(){
 export function stopAll(){
   workoutRunId++;
   resetTimerSessionState();
+  setRingProgress(0,0);
+  updateTimeDisplay('0:00');
+  const totElStop=$('#tot');if(totElStop)totElStop.textContent='';
+  const barElStop=$('#bar');if(barElStop)barElStop.innerHTML='<i></i>';
   unlock();
   if(!VOICE_DISABLED)try{speechSynthesis.cancel();}catch(e){}
   $('#run').hidden=true;$('#run').className='';$('#pause').style.display='';$('#pause').textContent=t('timer.pause');$('#skip').textContent=t('timer.skip');$('#stop').textContent=t('timer.stop');$('#plus').hidden=true;
@@ -297,25 +400,34 @@ export function stopAll(){
 
 export function setPause(v){
   if(state.finished)return;
+  const cur=state.ph[state.idx];
   if(v&&!state.paused){
     flushPhaseTiming(false);
-    state.paused=true;state.remMs=state.end-performance.now();$('#pause').textContent=t('timer.resume');
+    stopVisualLoop();
+    clearSweep();
+    state.paused=true;
+    state.remMs=cur?clampRemMs(cur,state.end-performance.now()):Math.max(0,state.end-performance.now());
+    $('#pause').textContent=t('timer.resume');
     const runEl=$('#run');if(runEl)runEl.classList.add('is-paused');
     syncRunPhaseColor();
-    syncEclipseHud(state.remMs/1000,getTrainingElapsedSec(state.ph,state.idx,Math.max(0,state.remMs/1000)));syncWarpHud(state.remMs/1000,getTrainingElapsedSec(state.ph,state.idx,Math.max(0,state.remMs/1000)));
+    if(cur)renderTimerFrame(cur,state.remMs,{forceText:true});
     if(!VOICE_DISABLED)try{speechSynthesis.cancel();}catch(e){}
     WakeLockManager.releaseWakeLock();
   }else if(!v&&state.paused){
     unlockAudio();
-    state.paused=false;state.end=performance.now()+state.remMs;$('#pause').textContent=t('timer.pause');
+    const nowPerf=performance.now();
+    state.paused=false;
+    state.remMs=cur?clampRemMs(cur,state.remMs):Math.max(0,state.remMs);
+    state.end=nowPerf+state.remMs;
+    $('#pause').textContent=t('timer.pause');
     const runEl=$('#run');if(runEl)runEl.classList.remove('is-paused');
     syncRunPhaseColor();
-    syncEclipseHud(state.remMs/1000,getTrainingElapsedSec(state.ph,state.idx,Math.max(0,state.remMs/1000)));syncWarpHud(state.remMs/1000,getTrainingElapsedSec(state.ph,state.idx,Math.max(0,state.remMs/1000)));
-    const cur=state.ph[state.idx];
+    if(cur)renderTimerFrame(cur,state.remMs,{forceText:true});
     if(state.workoutTiming&&cur&&cur.t!=='prep'){
-      state.workoutTiming.phaseActiveSince=performance.now();
+      state.workoutTiming.phaseActiveSince=nowPerf;
       state.workoutTiming.unpausedSinceWall=Date.now();
     }
+    startVisualLoop();
     WakeLockManager.acquireWakeLock();
   }
 }
@@ -365,13 +477,15 @@ export async function startWorkout(){
   document.documentElement.classList.add('run-open');
   state.timerRunning=true;
   startPhase(0);
-  state.iv=setInterval(tick,100);tick();
+  state.iv=setInterval(tick,100);
+  tick();
+  startVisualLoop();
   WakeLockManager.acquireWakeLock();
 }
 
 export function bindTimerControls() {
 $('#pause').onclick=()=>{unlockAudio();triggerHaptic('medium');setPause(!state.paused);};
-$('#skip').onclick=()=>{if(state.finished)return;unlockAudio();triggerHaptic('medium');if(state.paused){state.paused=false;const runEl=$('#run');if(runEl)runEl.classList.remove('is-paused');syncRunPhaseColor();}$('#pause').textContent=t('timer.pause');WakeLockManager.acquireWakeLock();next(true);};
+$('#skip').onclick=()=>{if(state.finished)return;unlockAudio();triggerHaptic('medium');const wasPaused=state.paused;if(wasPaused){state.paused=false;const runEl=$('#run');if(runEl)runEl.classList.remove('is-paused');syncRunPhaseColor();}$('#pause').textContent=t('timer.pause');WakeLockManager.acquireWakeLock();next(true);if(wasPaused&&state.timerRunning&&!state.finished)startVisualLoop();};
 $('#stop').onclick=()=>{
   triggerHaptic('medium');
   if(state.finished||state.stArm){
@@ -425,10 +539,11 @@ $('#run-qsheet').addEventListener('click',e=>{
     }else if(d.qtog==='showPacingSector'){
       state.cfg.showPacingSector=state.cfg.showPacingSector===false;
       applyTheme();
+      clearSweep();
       const cur=state.ph[state.idx];
       if(cur&&cur.d){
         const remMsNow=state.paused?state.remMs:(state.end-performance.now());
-        setRingProgress(Math.max(0,remMsNow/1000/cur.d));
+        renderTimerFrame(cur,remMsNow,{forceText:true});
       }
     }else if(d.qtog==='showCues'){
       state.cfg.showCues=state.cfg.showCues===false;
@@ -450,15 +565,12 @@ $('#run-qsheet').addEventListener('click',e=>{
     state.cfg.layout=d.qlay;
     try{localStorage.setItem(TIMER_LAYOUT_KEY,state.cfg.layout);}catch(err){}
     applyTheme();renderRunQuickSheet();
+    clearSweep();
     const cur=state.ph[state.idx];
     if(cur&&cur.d){
       renderTelemetryTicks(cur.d);
       const remMsNow=state.paused?state.remMs:(state.end-performance.now());
-      const remSecNow=Math.max(0,remMsNow/1000);
-      const doneNow=getTrainingElapsedSec(state.ph,state.idx,remSecNow);
-      setRingProgress(remSecNow/cur.d,state.total>0?(state.total-doneNow)/state.total:0);
-      updateTimeDisplay(fmt(Math.max(0,Math.ceil(remSecNow))));
-      syncEclipseHud(remSecNow,doneNow);syncWarpHud(remSecNow,doneNow);
+      renderTimerFrame(cur,remMsNow,{forceText:true});
     }
     setTimeout(()=>{fitSingleLine($('#ex'));fitSingleLine($('#nx'));},30);
     return;
@@ -471,4 +583,5 @@ $('#run-qsheet').addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&state.iv&&e.target.tagName!=='INPUT'){e.preventDefault();setPause(!state.paused);}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state.timerRunning&&!state.paused&&!state.finished){tick();startVisualLoop();}});
 }

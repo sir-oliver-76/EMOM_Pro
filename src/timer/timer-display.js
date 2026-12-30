@@ -362,22 +362,24 @@ export function updateTimeDisplay(text){
 export function setRingProgress(fracRemaining,totalFracRemaining){
   const rf=$('#rf'),rfCarb=$('#rf-carbon'),rp=$('#rp'),rt=$('#rp-tick'),pbf=$('#pbar-fill');
   const rem=Math.max(0,Math.min(1,Number.isFinite(fracRemaining)?fracRemaining:0));
-  if(rf)rf.style.strokeDashoffset=String(289.03*(1-rem));
-  if(rfCarb)rfCarb.style.strokeDashoffset=String(289.03*(1-rem));
-  if(pbf)pbf.style.width=(rem*100).toFixed(2)+'%';
+  const emptyVis=rem<=0.0005?'hidden':'';
+  const ringOff=(289.03*(1-rem)).toFixed(3);
+  if(rf){rf.style.strokeDashoffset=ringOff;rf.style.visibility=emptyVis;}
+  if(rfCarb){rfCarb.style.strokeDashoffset=ringOff;rfCarb.style.visibility=emptyVis;}
+  if(pbf){pbf.style.width=(rem*100).toFixed(3)+'%';pbf.style.visibility=emptyVis;}
   if(state.cfg.layout==='eclipse'){
-    const offset=String(EC_PROG_CIRC*(1-rem));
+    const offset=(EC_PROG_CIRC*(1-rem)).toFixed(3);
     const ecP=$('#ec-prog'),ecG=$('#ec-prog-glow'),ecC=$('#ec-prog-core');
-    if(ecP)ecP.style.strokeDashoffset=offset;
-    if(ecG)ecG.style.strokeDashoffset=offset;
-    if(ecC)ecC.style.strokeDashoffset=offset;
+    if(ecP){ecP.style.strokeDashoffset=offset;ecP.style.visibility=emptyVis;}
+    if(ecG){ecG.style.strokeDashoffset=offset;ecG.style.visibility=emptyVis;}
+    if(ecC){ecC.style.strokeDashoffset=offset;ecC.style.visibility=emptyVis;}
   }
   if(state.cfg.layout==='warp'){
-    const wOff=String(WP_PROG_CIRC*(1-rem));
+    const wOff=(WP_PROG_CIRC*(1-rem)).toFixed(3);
     const wpP=$('#wp-prog'),wpG=$('#wp-prog-glow'),wpC=$('#wp-prog-core');
-    if(wpP)wpP.style.strokeDashoffset=wOff;
-    if(wpG)wpG.style.strokeDashoffset=wOff;
-    if(wpC)wpC.style.strokeDashoffset=wOff;
+    if(wpP){wpP.style.strokeDashoffset=wOff;wpP.style.visibility=emptyVis;}
+    if(wpG){wpG.style.strokeDashoffset=wOff;wpG.style.visibility=emptyVis;}
+    if(wpC){wpC.style.strokeDashoffset=wOff;wpC.style.visibility=emptyVis;}
   }
   const showPacing=state.cfg.showPacingSector!==false&&rem>0.001;
   const sr=44.0;
@@ -456,7 +458,7 @@ export function getTrainingElapsedSec(phases,curIdx,curPhaseRemSec){
 }
 export function renderRunQuickSheet(){
   const box=$('#run-qbox');if(!box)return;
-  const qLayouts=[['ring',t('layout.ringShort')],['bar',t('layout.barShort')],['colorflood',t('layout.colorfloodShort')],['combo',t('layout.comboShort')],['minimal',t('layout.minimalShort')],['classic',t('layout.classicShort')],['oled',t('layout.oledShort')],['carbonring',t('layout.carbonringShort')],['dotmatrixdepth',t('layout.dotmatrixdepthShort')],['ringmatrix',t('layout.ringmatrixShort')],['warp',t('layout.warpShort')],['eclipse',t('layout.eclipseShort')]];
+  const qLayouts=[['ring',t('layout.ringShort')],['bar',t('layout.barShort')],['combo',t('layout.comboShort')],['minimal',t('layout.minimalShort')],['classic',t('layout.classicShort')],['oled',t('layout.oledShort')],['carbonring',t('layout.carbonringShort')],['dotmatrixdepth',t('layout.dotmatrixdepthShort')],['ringmatrix',t('layout.ringmatrixShort')],['warp',t('layout.warpShort')],['eclipse',t('layout.eclipseShort')]];
   const qtog=(k,lbl,on)=>`<div class="run-qrow"><span>${esc(lbl)}</span><button type="button" class="tg ${on?'on':''}" data-qtog="${k}" role="switch" aria-checked="${Boolean(on)}" aria-label="${esc(lbl)}"></button></div>`;
   box.innerHTML=`<div class="run-qhd"><b>${esc(t('timer.quickTitle'))}</b><button type="button" class="rank-gal-x" id="run-qclose" aria-label="${esc(t('common.close'))}">✕</button></div>`
     +`<div class="run-qtogs">`
@@ -477,7 +479,8 @@ export function syncRunPhaseColor(){
     return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255);
   };
   const accRgb=rs.getPropertyValue('--accent-rgb').trim()||'139,112,224';
-  const rgb=runEl.classList.contains('work')?toRgb(rs.getPropertyValue('--c-work').trim(),'31,163,84')
+  const rgb=runEl.classList.contains('is-paused')?'124,133,148'
+    :runEl.classList.contains('work')?toRgb(rs.getPropertyValue('--c-work').trim(),'31,163,84')
     :runEl.classList.contains('rest')?toRgb(rs.getPropertyValue('--c-rest').trim(),'201,62,86')
     :runEl.classList.contains('prep')?toRgb(rs.getPropertyValue('--c-prep').trim(),'212,144,34')
     :accRgb;

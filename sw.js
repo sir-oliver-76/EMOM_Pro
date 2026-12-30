@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.5-mod4';
+const CACHE_NAME = 'emom-pro-static-v0.9.6';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -41,7 +41,36 @@ const STATIC_ASSETS = [
   './assets/badges/seil_takt_silber.webp',
   './assets/badges/kurzhantel_pendler_silber.webp',
   './assets/badges/gemischte_tuete_bronze.webp',
-  './assets/badges/eiserne_serie_gold.webp'
+  './assets/badges/eiserne_serie_gold.webp',
+  './assets/fonts/anton-400.woff2',
+  './assets/fonts/bebas-neue-400.woff2',
+  './assets/fonts/chakra-petch-300.woff2',
+  './assets/fonts/chakra-petch-400.woff2',
+  './assets/fonts/chakra-petch-600.woff2',
+  './assets/fonts/chakra-petch-700.woff2',
+  './assets/fonts/oswald-300.woff2',
+  './assets/fonts/oswald-400.woff2',
+  './assets/fonts/oswald-500.woff2',
+  './assets/fonts/oswald-700.woff2',
+  './assets/fonts/space-grotesk-300.woff2',
+  './assets/fonts/space-grotesk-400.woff2',
+  './assets/fonts/space-grotesk-500.woff2',
+  './assets/fonts/space-grotesk-600.woff2',
+  './assets/fonts/space-grotesk-700.woff2',
+  './assets/fonts/barlow-condensed-300.woff2',
+  './assets/fonts/barlow-condensed-400.woff2',
+  './assets/fonts/barlow-condensed-500.woff2',
+  './assets/fonts/barlow-condensed-600.woff2',
+  './assets/fonts/barlow-condensed-700.woff2',
+  './assets/fonts/rajdhani-300.woff2',
+  './assets/fonts/rajdhani-400.woff2',
+  './assets/fonts/rajdhani-500.woff2',
+  './assets/fonts/rajdhani-600.woff2',
+  './assets/fonts/rajdhani-700.woff2',
+  './assets/fonts/orbitron-400.woff2',
+  './assets/fonts/orbitron-500.woff2',
+  './assets/fonts/orbitron-700.woff2',
+  './assets/fonts/orbitron-900.woff2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -108,15 +137,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets & /assets/* images: cache-first with background refresh
+  // Same-origin static assets & /assets/* images/fonts: cache-first with background refresh
   event.respondWith(
     caches.match(req).then((cached) => {
       const netFetch = fetch(req).then((res) => {
         if (res && res.ok) {
           const ct = (res.headers.get('content-type') || '').toLowerCase();
-          const canCacheImage = isAssetPath && ct.startsWith('image/');
+          const canCacheAsset = isAssetPath && (
+            ct.startsWith('image/') ||
+            ct.startsWith('font/') ||
+            ct === 'application/font-woff2' ||
+            (isStaticListed && !ct.startsWith('text/html'))
+          );
           const canCacheStatic = !isAssetPath && isStaticListed;
-          if (canCacheImage || canCacheStatic) {
+          if (canCacheAsset || canCacheStatic) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }

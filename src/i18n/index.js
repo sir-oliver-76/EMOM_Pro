@@ -59,8 +59,8 @@
     return normalizeLocale(clean) || 'en';
   }
 
-  /** @param {Record<string, any>} dict @param {string} key @returns {string|undefined} */
-  function lookup(dict, key) {
+  /** @param {Record<string, any>} dict @param {string} key @returns {any} */
+  function lookupRaw(dict, key) {
     if (!dict || typeof dict !== 'object' || typeof key !== 'string' || !key) return undefined;
     const parts = key.split('.');
     let cur = dict;
@@ -68,7 +68,31 @@
       if (!cur || typeof cur !== 'object' || !Object.prototype.hasOwnProperty.call(cur, p)) return undefined;
       cur = cur[p];
     }
+    return cur;
+  }
+
+  /** @param {Record<string, any>} dict @param {string} key @returns {string|undefined} */
+  function lookup(dict, key) {
+    const cur = lookupRaw(dict, key);
     return typeof cur === 'string' ? cur : undefined;
+  }
+
+  /**
+   * Look up a raw dictionary value (string, array, or object) with fallback chain: active locale -> 'en' -> 'de'.
+   * @param {string} key
+   * @returns {any}
+   */
+  function getRaw(key) {
+    const safeKey = typeof key === 'string' ? key : '';
+    if (!safeKey) return undefined;
+    try {
+      const active = lookupRaw(DICTS[currentLocale], safeKey);
+      if (active !== undefined) return active;
+      const enVal = lookupRaw(DICTS.en, safeKey);
+      if (enVal !== undefined) return enVal;
+      return lookupRaw(DICTS.de, safeKey);
+    } catch (_) {}
+    return undefined;
   }
 
   /** @param {string} tpl @param {Record<string, string|number>=} params */
@@ -179,7 +203,8 @@
     getDateLocale: () => (currentLocale === 'de' ? 'de-DE' : 'en-US'),
     getSpeechLocale: () => (currentLocale === 'de' ? 'de-DE' : 'en-US'),
     t,
-    tp
+    tp,
+    getRaw
   });
 
   if (root) root.EmomI18n = api;

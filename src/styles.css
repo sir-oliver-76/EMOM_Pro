@@ -1,3 +1,32 @@
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/anton-400.woff2") format("woff2");}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/bebas-neue-400.woff2") format("woff2");}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:300;font-display:swap;src:url("../assets/fonts/chakra-petch-300.woff2") format("woff2");}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/chakra-petch-400.woff2") format("woff2");}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url("../assets/fonts/chakra-petch-600.woff2") format("woff2");}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/chakra-petch-700.woff2") format("woff2");}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:300;font-display:swap;src:url("../assets/fonts/oswald-300.woff2") format("woff2");}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/oswald-400.woff2") format("woff2");}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/oswald-500.woff2") format("woff2");}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/oswald-700.woff2") format("woff2");}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300;font-display:swap;src:url("../assets/fonts/space-grotesk-300.woff2") format("woff2");}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/space-grotesk-400.woff2") format("woff2");}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/space-grotesk-500.woff2") format("woff2");}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url("../assets/fonts/space-grotesk-600.woff2") format("woff2");}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/space-grotesk-700.woff2") format("woff2");}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:300;font-display:swap;src:url("../assets/fonts/barlow-condensed-300.woff2") format("woff2");}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/barlow-condensed-400.woff2") format("woff2");}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/barlow-condensed-500.woff2") format("woff2");}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url("../assets/fonts/barlow-condensed-600.woff2") format("woff2");}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/barlow-condensed-700.woff2") format("woff2");}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:300;font-display:swap;src:url("../assets/fonts/rajdhani-300.woff2") format("woff2");}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/rajdhani-400.woff2") format("woff2");}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/rajdhani-500.woff2") format("woff2");}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:600;font-display:swap;src:url("../assets/fonts/rajdhani-600.woff2") format("woff2");}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/rajdhani-700.woff2") format("woff2");}
+@font-face{font-family:'Orbitron';font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/orbitron-400.woff2") format("woff2");}
+@font-face{font-family:'Orbitron';font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/orbitron-500.woff2") format("woff2");}
+@font-face{font-family:'Orbitron';font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/orbitron-700.woff2") format("woff2");}
+@font-face{font-family:'Orbitron';font-style:normal;font-weight:900;font-display:swap;src:url("../assets/fonts/orbitron-900.woff2") format("woff2");}
 :root{
   --bg:#0b0c0e;
   --surface:#131519;
@@ -1555,7 +1584,7 @@ button.wdel svg{width:16px;height:16px}
 .ach-sum{
   list-style:none;
   width:100%;
-  padding:14px 16px;
+  padding:11px 14px;
   display:flex;
   align-items:center;
   gap:12px;
@@ -1579,7 +1608,7 @@ button.wdel svg{width:16px;height:16px}
 }
 .ach-sum-new[hidden]{display:none}
 .ach-body{
-  padding:0 14px 14px;
+  padding:0 14px 12px;
   border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent);
 }
 .ach-sec-hd{
@@ -1587,7 +1616,7 @@ button.wdel svg{width:16px;height:16px}
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  margin:12px 0 8px;
+  margin:10px 0 6px;
   font-size:.72rem;
   font-weight:800;
   letter-spacing:.05em;
@@ -1597,10 +1626,10 @@ button.wdel svg{width:16px;height:16px}
 .ach-ch-list{
   display:flex;
   flex-direction:column;
-  gap:7px;
+  gap:6px;
 }
 .ach-ch-item{
-  padding:10px 11px;
+  padding:8px 11px;
   border-radius:10px;
   background:rgba(16,20,27,.86);
   border:1px solid rgba(255,255,255,.09);
@@ -1899,6 +1928,7 @@ button.wdel svg{width:16px;height:16px}
 .ach-crest-wrap svg.ach-crest-banner-svg{
   position:absolute;
   inset:0;
+  z-index:2;
   width:100%;
   height:100%;
   line-height:1;
@@ -2204,7 +2234,7 @@ button.wdel svg{width:16px;height:16px}
 #run.work{--pc:var(--c-work,#1FA354);--pc-rgb:var(--c-work-rgb,31,163,84);--pglow:rgba(var(--c-work-rgb,31,163,84),.12);background:linear-gradient(180deg,color-mix(in srgb,var(--c-work,#1FA354) 82%,#000),var(--c-work,#1FA354));color:var(--t-work,#111)}
 #run.rest{--pc:var(--c-rest,#C93E56);--pc-rgb:var(--c-rest-rgb,201,62,86);--pglow:rgba(var(--c-rest-rgb,201,62,86),.13);background:linear-gradient(180deg,color-mix(in srgb,var(--c-rest,#C93E56) 82%,#000),var(--c-rest,#C93E56));color:var(--t-rest,#fff)}
 #run.done{--pc:var(--acc);--pc-rgb:var(--accent-rgb);--pglow:rgba(var(--accent-rgb),.14);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 74%,#000),var(--acc));color:var(--on)}
-#run.is-paused{--pc:var(--acc);--pc-rgb:var(--accent-rgb)}
+#run.is-paused{--pc:#7C8594;--pc-rgb:124,133,148;--pglow:rgba(124,133,148,.14);background:linear-gradient(180deg,#525965,#7C8594);color:#f8fafc}
 .run-bg-photo,.run-bg-tint{display:none}
 /* Kein Bild-Hintergrund bei den Layouts „Ring“ (ring) und „Vollfarbe“ (classic) – reine Phasenfarbe */
 :is([data-layout=classic],[data-layout=ring],[data-layout=eclipse]) #run .run-bg-photo,
@@ -2212,10 +2242,10 @@ button.wdel svg{width:16px;height:16px}
   display:none !important;
 }
 /* Safari-kompatibles Hintergrundbild (--bg-image-url) auf den übrigen Nicht-Schwarz-Layouts (ohne background-attachment:fixed) */
-:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=colorflood],[data-layout=carbonring]) #run:not([hidden]):is(.prep,.work,.rest,.done){
+:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=carbonring]) #run:not([hidden]):is(.prep,.work,.rest,.done){
   isolation:isolate;
 }
-:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=colorflood],[data-layout=carbonring]) #run:not([hidden]):is(.prep,.work,.rest,.done) .run-bg-photo{
+:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=carbonring]) #run:not([hidden]):is(.prep,.work,.rest,.done) .run-bg-photo{
   display:block;
   position:fixed;
   inset:0;
@@ -2229,7 +2259,7 @@ button.wdel svg{width:16px;height:16px}
   -webkit-filter:grayscale(1) contrast(1.05) brightness(.84);
   filter:grayscale(1) contrast(1.05) brightness(.84);
 }
-:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=colorflood],[data-layout=carbonring]) #run:not([hidden]):is(.prep,.work,.rest,.done) .run-bg-tint{
+:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=carbonring]) #run:not([hidden]):is(.prep,.work,.rest,.done) .run-bg-tint{
   display:block;
   position:fixed;
   inset:0;
@@ -2241,7 +2271,7 @@ button.wdel svg{width:16px;height:16px}
     radial-gradient(112% 84% at 50% 44%,rgba(8,10,14,.22) 0%,rgba(7,9,13,.58) 68%,rgba(5,7,10,.88) 100%),
     linear-gradient(180deg,rgba(var(--pc-rgb),.12) 0%,rgba(8,10,14,.46) 40%,rgba(8,10,14,.74) 78%,rgba(6,8,11,.90) 100%);
 }
-:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=colorflood],[data-layout=carbonring]) #run > :not(.run-bg-photo):not(.run-bg-tint):not(#run-qsheet){
+:is([data-layout=minimal],[data-layout=combo],[data-layout=bar],[data-layout=carbonring]) #run > :not(.run-bg-photo):not(.run-bg-tint):not(#run-qsheet){
   position:relative;
   z-index:2;
 }
@@ -2331,7 +2361,6 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=ring] .run-qbtn,
 [data-layout=combo] .run-qbtn,
 [data-layout=bar] .run-qbtn,
-[data-layout=colorflood] .run-qbtn,
 [data-layout=oled] .run-qbtn,
 [data-layout=carbonring] .run-qbtn,
 [data-layout=dotmatrixdepth] .run-qbtn,
@@ -2490,7 +2519,7 @@ button.wdel svg{width:16px;height:16px}
 #ring-ticks line.maj{stroke:rgba(248,250,252,.72)}
 :root[data-pacing-sector="0"] #rp,
 :root[data-pacing-sector="0"] #rp-tick{display:none !important}
-#rf{stroke:var(--ringc,#fff);stroke-linecap:butt;stroke-dasharray:289.03;stroke-dashoffset:0;transition:stroke-dashoffset .12s linear,stroke .25s ease}
+#rf{stroke:var(--ringc,#fff);stroke-linecap:butt;stroke-dasharray:289.03;stroke-dashoffset:0;transition:stroke .25s ease}
 #ring .rb-carbon,#ring .rb-carbon-inner,#rf-carbon{display:none}
 :root[data-pacing-sector="0"] #rf{stroke-linecap:round}
 #time .dm-svg{display:block;width:100%;height:auto;max-width:100%;max-height:100%;overflow:visible;shape-rendering:geometricPrecision}
@@ -2726,6 +2755,7 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=combo] #run.work{color:var(--t-work,#111)}
 [data-layout=combo] #run.rest{color:var(--t-rest,#fff)}
 [data-layout=combo] #run.prep{color:var(--t-prep,#111)}
+[data-layout=combo] #run.is-paused{color:#f8fafc}
 [data-layout=combo] #tw{position:relative;display:grid;place-items:center;width:clamp(188px,min(80vw,42dvh,80vmin),388px);height:clamp(188px,min(80vw,42dvh,80vmin),388px);min-height:clamp(188px,min(80vw,42dvh,80vmin),388px);max-height:clamp(188px,min(80vw,42dvh,80vmin),388px);aspect-ratio:1;margin:0 0 auto;padding:0}
 [data-layout=combo] #ring{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 [data-layout=combo] #ring .rb{stroke:color-mix(in srgb,currentColor 18%,transparent)}
@@ -2771,68 +2801,6 @@ button.wdel svg{width:16px;height:16px}
 [data-layout=bar] #run.done #pbar-wrap{display:none}
 [data-layout=bar] .ctl button{border-radius:14px}
 
-/* Color Flood */
-[data-layout=colorflood] #run:is(.prep,.work,.rest,.done){
-  background:radial-gradient(circle at 50% 42%,rgba(var(--pc-rgb),.46) 0%,rgba(var(--pc-rgb),.18) 54%,rgba(8,10,14,.92) 100%),#090b10;
-  color:#f8fafc;
-}
-[data-layout=colorflood] #lab{
-  background:rgba(var(--pc-rgb),.22);
-  border:1px solid rgba(var(--pc-rgb),.54);
-  color:#ffffff;
-}
-[data-layout=colorflood] #tw{
-  position:relative;
-  display:grid;
-  place-items:center;
-  width:clamp(192px,min(80vw,42dvh,80vmin),388px);
-  height:clamp(192px,min(80vw,42dvh,80vmin),388px);
-  min-height:clamp(192px,min(80vw,42dvh,80vmin),388px);
-  max-height:clamp(192px,min(80vw,42dvh,80vmin),388px);
-  aspect-ratio:1;
-  margin:0 0 auto;
-  padding:0;
-}
-[data-layout=colorflood] #ring{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-[data-layout=colorflood] #ring .rb{stroke:rgba(255,255,255,.18);stroke-width:3.6}
-[data-layout=colorflood] #ring-ticks{display:none}
-[data-layout=colorflood] #rp{fill:rgb(var(--pc-rgb));fill-opacity:.18;stroke:none}
-[data-layout=colorflood] #rp-tick{stroke:rgba(255,255,255,.46);stroke-width:.55}
-[data-layout=colorflood] #rf{stroke:#ffffff;stroke-width:3.8;filter:drop-shadow(0 0 10px rgba(var(--pc-rgb),.65))}
-:root[data-pacing-sector="0"] [data-layout=colorflood] #rf{stroke-linecap:round}
-[data-layout=colorflood] #time{
-  font-size:clamp(3.35rem,min(22.5vw,14.8dvh,22vmin),7.1rem);
-  max-width:84%;padding:0 4px;box-sizing:border-box;text-align:center;position:relative;color:#ffffff;
-  text-shadow:0 2px 18px rgba(0,0,0,.48);
-}
-[data-layout=colorflood] .run-ex-card{
-  background:rgba(12,14,20,.46);
-  border:1px solid rgba(255,255,255,.16);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-}
-[data-layout=colorflood] #ex{color:#ffffff}
-[data-layout=colorflood] #excue{color:rgba(241,245,249,.82)}
-[data-layout=colorflood] .run-meta{
-  background:rgba(12,14,20,.44);
-  border:1px solid rgba(255,255,255,.14);
-  border-radius:18px;
-  padding:clamp(9px,1.4dvh,13px) clamp(12px,3vw,16px);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-}
-[data-layout=colorflood] #info,[data-layout=colorflood] #tot{color:#ffffff}
-[data-layout=colorflood] #nx{color:rgba(241,245,249,.78)}
-[data-layout=colorflood] #bar u{background:rgba(255,255,255,.22)}
-[data-layout=colorflood] #bar i{background:#ffffff}
-[data-layout=colorflood] .round-markers .rm-tick{background:rgba(255,255,255,.72)}
-[data-layout=colorflood] .ctl button{
-  background:rgba(12,14,20,.54);
-  border:1px solid rgba(255,255,255,.18);
-  color:#ffffff;
-  border-radius:18px;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-}
-[data-layout=colorflood] #plus{background:#ffffff;color:#090b10}
-
 /* OLED Minimal-HUD */
 [data-layout=oled] #run:is(.prep,.work,.rest,.done){
   background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--pglow) 72%,transparent) 0%,rgba(0,0,0,.92) 66%,#000000 100%),#000000;
@@ -2850,7 +2818,7 @@ button.wdel svg{width:16px;height:16px}
   background:rgba(255,255,255,.14);overflow:hidden;
 }
 [data-layout=oled] #pbar-fill{
-  display:block;height:100%;width:100%;border-radius:0;
+  display:block;height:100%;width:100%;border-radius:0 999px 999px 0;
   background:var(--pc,#22C55E);opacity:.95;
 }
 [data-layout=oled] #pbar-marks{display:none}
@@ -2939,7 +2907,7 @@ button.wdel svg{width:16px;height:16px}
   stroke-linecap:round;
   stroke-dasharray:289.03;
   stroke-dashoffset:0;
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  transition:stroke .25s ease;
   filter:drop-shadow(0 0 8px rgba(var(--pc-rgb),.52));
   -webkit-filter:drop-shadow(0 0 8px rgba(var(--pc-rgb),.52));
 }
@@ -3090,6 +3058,11 @@ button.wdel svg{width:16px;height:16px}
   --wp-hi:color-mix(in srgb,var(--wp-glow) 44%,#FFF4C4);
   --wp-hot:color-mix(in srgb,var(--wp-glow) 82%,#FFD166);
 }
+[data-layout=warp] #run.is-paused{
+  --wp-glow:#7C8594;
+  --wp-hi:#CBD5E1;
+  --wp-hot:#94A3B8;
+}
 [data-layout=warp] #run:not([hidden]):is(.prep,.work,.rest,.done)::before{
   content:"";
   position:fixed;
@@ -3238,18 +3211,18 @@ button.wdel svg{width:16px;height:16px}
   fill:none;
   stroke:var(--wp-glow);
   stroke-width:5.2;
-  stroke-linecap:butt;
+  stroke-linecap:round;
   opacity:.48;
   filter:blur(2.5px);
   -webkit-filter:blur(2.5px);
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  transition:stroke .25s ease;
 }
 [data-layout=warp] #ring-warp #wp-prog{
   fill:none;
   stroke:var(--wp-hot);
   stroke-width:3.5;
-  stroke-linecap:butt;
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  stroke-linecap:round;
+  transition:stroke .25s ease;
   filter:drop-shadow(0 0 3.2px var(--wp-glow));
   -webkit-filter:drop-shadow(0 0 3.2px var(--wp-glow));
 }
@@ -3257,9 +3230,9 @@ button.wdel svg{width:16px;height:16px}
   fill:none;
   stroke:var(--wp-hi);
   stroke-width:1.45;
-  stroke-linecap:butt;
+  stroke-linecap:round;
   opacity:.86;
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  transition:stroke .25s ease;
 }
 /* Inner dial stack — chevron + phase, single-zero 0:45, exercise, hairline divider, GESAMT */
 [data-layout=warp] .wp-dial-top{
@@ -3467,6 +3440,11 @@ button.wdel svg{width:16px;height:16px}
   --ec-glow:color-mix(in srgb,var(--ec-c) 82%,#FFD166);
   --ec-hi:color-mix(in srgb,var(--ec-c) 52%,#FFF1BF);
 }
+[data-layout=eclipse] #run.is-paused{
+  --ec-c:#7C8594;
+  --ec-glow:#94A3B8;
+  --ec-hi:#DCE4EC;
+}
 [data-layout=eclipse] #run:not([hidden]):is(.prep,.work,.rest,.done)::before{
   content:"";
   position:fixed;
@@ -3604,14 +3582,14 @@ button.wdel svg{width:16px;height:16px}
   opacity:.38;
   filter:blur(2.4px);
   -webkit-filter:blur(2.4px);
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  transition:stroke .25s ease;
 }
 [data-layout=eclipse] #ring-eclipse #ec-prog{
   fill:none;
   stroke:var(--ec-glow);
   stroke-width:2.75;
   stroke-linecap:round;
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  transition:stroke .25s ease;
   filter:drop-shadow(0 0 3.2px var(--ec-glow));
   -webkit-filter:drop-shadow(0 0 3.2px var(--ec-glow));
 }
@@ -3621,7 +3599,7 @@ button.wdel svg{width:16px;height:16px}
   stroke-width:1.15;
   stroke-linecap:round;
   opacity:.92;
-  transition:stroke-dashoffset .12s linear,stroke .25s ease;
+  transition:stroke .25s ease;
 }
 /* Inner dial typography — chevron + phase, LARGE 0:45, exercise name, GESAMT pill */
 [data-layout=eclipse] .ec-dial-top,
@@ -4038,7 +4016,6 @@ button.wdel svg{width:16px;height:16px}
   [data-layout=minimal] #run #time{font-size:clamp(4.2rem,min(21vw,44dvh),9.6rem);line-height:.95;max-width:100%}
   [data-layout=ring] #run #time,
   [data-layout=combo] #run #time,
-  [data-layout=colorflood] #run #time,
   [data-layout=carbonring] #run #time,
   [data-layout=warp] #run #time,
   [data-layout=eclipse] #run #time{
@@ -4414,9 +4391,6 @@ button.wdel svg{width:16px;height:16px}
 .m-bar::before,.m-bar::after{content:"";position:absolute;bottom:10px;left:16%;height:5px;border-radius:999px}
 .m-bar::before{right:16%;background:rgba(255,255,255,.18)}
 .m-bar::after{width:44%;background:var(--c-work,#1FA354)}
-.m-colorflood{background:radial-gradient(circle at 50% 42%,rgba(var(--c-work-rgb,31,163,84),.56),rgba(var(--c-work-rgb,31,163,84),.22) 56%,rgba(8,10,14,.92) 100%),#090b10;color:#fff;border:1px solid rgba(var(--c-work-rgb,31,163,84),.48)}
-.m-colorflood::before{content:"";position:absolute;width:46px;height:46px;border-radius:50%;background:conic-gradient(rgba(var(--c-work-rgb,31,163,84),.28) 0 68%,transparent 68%);background-clip:padding-box;border:3.6px solid rgba(255,255,255,.22);border-top-color:#fff;border-right-color:#fff;border-bottom-color:#fff;box-shadow:0 0 10px rgba(var(--c-work-rgb,31,163,84),.55)}
-.m-colorflood span{position:relative;font-size:.9rem;font-variant-numeric:tabular-nums}
 .m-oled{background:#000;color:#fff;border:1px solid rgba(255,255,255,.12)}
 .m-oled::before{content:"";position:absolute;top:0;left:0;width:62%;height:3px;background:var(--c-work,#1FA354)}
 .m-oled span{position:relative;font-size:1.05rem;font-variant-numeric:tabular-nums}
@@ -4866,8 +4840,8 @@ input[type=color]{width:56px;height:42px;padding:2px;border:0;border-radius:10px
 /* Unified Athlete Status Hero (Workouts Tab) – deckende Fläche mit ruhigem Fade in den Tab */
 #gam-athlete{
   position:relative;
-  margin:-10px -16px 14px;
-  padding:20px 18px 20px;
+  margin:-10px -16px 10px;
+  padding:14px 18px 14px;
   background:
     radial-gradient(108% 88% at 18% 16%,color-mix(in srgb,var(--rank-c,var(--acc)) 20%,transparent),transparent 66%),
     linear-gradient(180deg,color-mix(in srgb,var(--rank-c,var(--acc)) 12%,var(--bg)) 0%,color-mix(in srgb,var(--bg) 94%,var(--surface)) 72%,var(--bg) 100%);
@@ -4886,7 +4860,7 @@ input[type=color]{width:56px;height:42px;padding:2px;border:0;border-radius:10px
   width:100%;
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:11px;
   padding:0;
   border:0;
   border-radius:0;
@@ -5003,7 +4977,7 @@ input[type=color]{width:56px;height:42px;padding:2px;border:0;border-radius:10px
   flex-wrap:nowrap;
   gap:10px;
   min-width:0;
-  padding-top:12px;
+  padding-top:10px;
   border-top:1px solid color-mix(in srgb,var(--rank-c,var(--acc)) 22%,transparent);
 }
 .ath-week{

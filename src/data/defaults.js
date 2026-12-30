@@ -20,7 +20,7 @@ export const EmomI18n = (typeof window !== "undefined" && window.EmomI18n) || {
   register: () => {}
 };
 
-export const APP_VERSION = "0.9.5";
+export const APP_VERSION = "0.9.6";
 export const APP_DATE = "26.12.2026";
 export const APP_AUTHOR = "Oliver";
 export const VOICE_DISABLED = true;
@@ -47,7 +47,7 @@ export const LIMITS = {
   rest: { s: [10, 600, 10] }
 };
 
-export const REMOVED_TIMER_LAYOUT_IDS = Object.freeze(["compact", "split", "telemetry"]);
+export const REMOVED_TIMER_LAYOUT_IDS = Object.freeze(["compact", "split", "telemetry", "colorflood"]);
 export const KNOWN_APP_STORAGE_KEYS = Object.freeze([
   "cal-timer2", "cal-workouts", "cal-workouts-presets-v3",
   "emom_workout_history", "emom_external_activities", "emom_achievements_unlocked",
@@ -139,16 +139,16 @@ export function loadInitialCfg() {
   } catch (_) {}
   try {
     const savedLay = localStorage.getItem(TIMER_LAYOUT_KEY);
-    if (savedLay && ["classic","minimal","ring","combo","bar","colorflood","oled","carbonring","dotmatrixdepth","ringmatrix","warp","eclipse"].includes(savedLay)) {
+    if (savedLay && ["classic","minimal","ring","combo","bar","oled","carbonring","dotmatrixdepth","ringmatrix","warp","eclipse"].includes(savedLay)) {
       cfg.layout = savedLay;
     } else if (savedLay === "dotmatrix" || cfg.layout === "dotmatrix") {
       cfg.layout = "carbonring";
-    } else if (["doublering","compact","split","telemetry"].includes(savedLay) || ["doublering","compact","split","telemetry"].includes(cfg.layout)) {
+    } else if (["doublering","compact","split","telemetry","colorflood"].includes(savedLay) || ["doublering","compact","split","telemetry","colorflood"].includes(cfg.layout)) {
       cfg.layout = "ring";
     }
   } catch (_) {
     if (cfg.layout === "dotmatrix") cfg.layout = "carbonring";
-    else if (["doublering","compact","split","telemetry"].includes(cfg.layout)) cfg.layout = "ring";
+    else if (["doublering","compact","split","telemetry","colorflood"].includes(cfg.layout)) cfg.layout = "ring";
   }
   if (VOICE_DISABLED) cfg.voice = false;
   return cfg;
@@ -168,7 +168,7 @@ export const normalizeTimerLayoutId = (v, fb) => {
   const s = v.trim();
   if (s === "dotmatrix") return "carbonring";
   if (s === "doublering" || REMOVED_TIMER_LAYOUT_IDS.includes(s)) return "ring";
-  return ["classic","minimal","ring","combo","bar","colorflood","oled","carbonring","dotmatrixdepth","ringmatrix","warp","eclipse"].includes(s) ? s : fb;
+  return ["classic","minimal","ring","combo","bar","oled","carbonring","dotmatrixdepth","ringmatrix","warp","eclipse"].includes(s) ? s : fb;
 };
 
 export const t=(key,params,fallback)=>EmomI18n.t(key,params,fallback);

@@ -15,7 +15,6 @@ export const LAYOUTS=[
   ['ring','Ring','Dunkel mit Leuchtring'],
   ['combo','Voll + Ring','Farbfläche mit Leuchtring'],
   ['bar','Balken + Zahl','Große Zeit mit Restzeitbalken'],
-  ['colorflood','Color Flood','Vollfarbe-Glow & Glass-Panel'],
   ['oled','OLED Minimal-HUD','Tiefschwarz, Haarlinien & schmale Randleiste'],
   ['carbonring','Carbon Ring','Carbon-Foto-Hintergrund & Phasenfortschritt-Ring'],
   ['dotmatrixdepth','Dot Matrix Depth','Tiefenschärfe-Bokeh, Vignette & Leuchtring'],

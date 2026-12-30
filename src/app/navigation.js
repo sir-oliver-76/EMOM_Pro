@@ -45,7 +45,7 @@ export function bindNavigationHooks(nextHooks = {}) {
   hooks = Object.assign({}, hooks, nextHooks);
 }
 
-export const NAV_VIEWS = Object.freeze(['train', 'work', 'progress', 'rewards', 'set']);
+export const NAV_VIEWS = Object.freeze(['train', 'work', 'rewards', 'progress', 'set']);
 
 export function showView(v) {
   const next = NAV_VIEWS.includes(v) ? v : 'train';
