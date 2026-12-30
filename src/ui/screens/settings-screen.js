@@ -353,7 +353,7 @@ export function bindSettingsControls(onComplete) {
   const curve = p => Math.pow(Math.min(Math.max(p, 0), 1), 3.6);
   const val = p => String(Math.round((1 - curve(p)) * N)).padStart(2, '0');
   const pos = (el, sc, o, jx = 0, jy = 0) => {
-    el.style.transform = `translate(-50%,-50%) translate(${jx}px,${jy}px) scale(${sc})`;
+    el.style.transform = `translate3d(${jx.toFixed(2)}px,${jy.toFixed(2)}px,0) scale(${sc})`;
     if (o !== undefined) el.style.opacity = o;
   };
   function hide() {
@@ -382,14 +382,14 @@ export function bindSettingsControls(onComplete) {
   function boom() {
     if (done) return;
     const add = (c, parent = st) => { const d = document.createElement('div'); d.className = c; parent.appendChild(d); return d; };
-    n.animate([{ transform: n.style.transform, opacity: 1, filter: 'blur(0px)' }, { transform: 'translate(-50%,-50%) scale(14)', opacity: 0, filter: 'blur(30px)' }], { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
-    rg.animate([{ transform: rg.style.transform || 'translate(-50%,-50%) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate(-50%,-50%) scale(6)', opacity: 0, filter: 'blur(16px)' }], { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    n.animate([{ transform: n.style.transform || 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate3d(0,0,0) scale(14)', opacity: 0, filter: 'blur(30px)' }], { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    rg.animate([{ transform: rg.style.transform || 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate3d(0,0,0) scale(6)', opacity: 0, filter: 'blur(16px)' }], { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
     sub.style.willChange = 'transform,opacity';
-    sub.animate([{ transform: 'translateX(-50%) translateY(0) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translateX(-50%) translateY(28px) scale(1.6)', opacity: 0, filter: 'blur(12px)' }], { duration: 460, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    sub.animate([{ transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate3d(0,28px,0) scale(1.6)', opacity: 0, filter: 'blur(12px)' }], { duration: 460, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
     [g1, g2].forEach(g => g.animate([{ opacity: g.style.opacity }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
     add('flash', s).animate([{ opacity: .7 }, { opacity: .15, offset: .25 }, { opacity: 0 }], { duration: 800, fill: 'forwards' });
     [0, 120].forEach(dl => add('shock').animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(16)', opacity: 0 }], { duration: 900, delay: dl, easing: 'ease-out', fill: 'both' }));
-    s.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-16px,10px)' }, { transform: 'translate(14px,-12px)' }, { transform: 'translate(-9px,7px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(0,0)' }], { duration: 420 });
+    s.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-16px,10px,0)' }, { transform: 'translate3d(14px,-12px,0)' }, { transform: 'translate3d(-9px,7px,0)' }, { transform: 'translate3d(5px,-3px,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 420 });
     for (let i = 0; i < 130; i++) {
       const q = add('pt'), a = Math.random() * 6.283, d = 30 + Math.random() * 110, r = Math.random();
       q.style.width = (4 + Math.random() * 34) + 'px'; q.style.height = (2 + Math.random() * 3) + 'px';
