@@ -430,6 +430,20 @@ function bindTouchGuards() {
 export async function initApp() {
   state.cfg = loadInitialCfg();
 
+  let appReady = false;
+  let splashDone = false;
+  const tryRevealApp = () => {
+    if (appReady && splashDone) {
+      document.documentElement.dataset.boot = 'ready';
+    }
+  };
+
+  // Start intro animation synchronously before any async loading so menu never flashes
+  bindSettingsControls(() => {
+    splashDone = true;
+    tryRevealApp();
+  });
+
   // Ensure default preset workouts exist once all modules are initialized
   try {
     const hadPresetsFlag = Boolean(localStorage.getItem(PRESETS_KEY));
@@ -463,7 +477,6 @@ export async function initApp() {
   bindTimerControls();
   bindAudioControls();
   bindGamificationControls();
-  bindSettingsControls();
   bindBackupModalControls();
   bindModalListeners();
   bindPwaEvents(() => {
@@ -497,6 +510,9 @@ export async function initApp() {
   renderGeneratorCard();
   renderQuickPresets();
   render();
+
+  appReady = true;
+  tryRevealApp();
 
   emit('app:ready', { state });
 }

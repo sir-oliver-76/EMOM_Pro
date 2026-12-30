@@ -4448,13 +4448,18 @@ input[type=color]{width:56px;height:42px;padding:2px;border:0;border-radius:10px
   justify-content:center;
   transform-origin:center center;
   z-index:10060;
-  background:#000;
+  background:#0b0c0e;
   overflow:hidden;
   opacity:0;
   visibility:hidden;
 }
+html[data-boot="splash"] #splash:not(.out){opacity:1;visibility:visible}
 #splash.go{opacity:1;visibility:visible}
 #splash.out{opacity:0;transform:scale(1.15);filter:blur(8px);pointer-events:none;transition:opacity .5s,transform .5s,filter .5s}
+html[data-boot="ready"] #nav,
+html[data-boot="ready"] main,
+html[data-boot="ready"] .app-bg-photo,
+html[data-boot="ready"] .app-bg-tint{transition:opacity .26s ease}
 #splash .splash-stage{
   position:relative;
   width:min(66vw,340px);

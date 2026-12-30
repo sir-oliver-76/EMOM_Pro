@@ -5,10 +5,15 @@ import { initApp, EmomApp } from './app.js';
 
 window.EmomApp = EmomApp;
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    initApp().catch((err) => console.error('[EMOM Pro] Init failed:', err));
+const runInit = () => {
+  initApp().catch((err) => {
+    console.error('[EMOM Pro] Init failed:', err);
+    document.documentElement.dataset.boot = 'ready';
   });
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', runInit);
 } else {
-  initApp().catch((err) => console.error('[EMOM Pro] Init failed:', err));
+  runInit();
 }

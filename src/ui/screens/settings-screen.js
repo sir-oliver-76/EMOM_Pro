@@ -334,53 +334,86 @@ export function toggleSet(k){
 }
 /* Startanimation: 60 → 00 mit ablaufendem Icon-Ring & Untertitel, dann Explosion */
 
-export function bindSettingsControls() {
-(function(){
-  const s=$('#splash');
-  if(!state.cfg.intro){s.remove();return;}
-  const st=$('#splash .splash-stage')||s;
-  const n=$('#sn'),g1=$('#g1'),g2=$('#g2'),rg=$('#sring'),rf=$('#srf'),sub=$('#ssub'),N=60,D=2000,C=289;
-  let done=false,t0=null;
-  const curve=p=>Math.pow(Math.min(Math.max(p,0),1),3.6);
-  const val=p=>String(Math.round((1-curve(p))*N)).padStart(2,'0');
-  const pos=(el,sc,o,jx=0,jy=0)=>{el.style.transform=`translate(-50%,-50%) translate(${jx}px,${jy}px) scale(${sc})`;if(o!==undefined)el.style.opacity=o;};
-  function hide(){if(done)return;done=true;s.classList.add('out');setTimeout(()=>s.remove(),550);}
-  function boom(){
-    if(done)return;
-    const add=(c,parent=st)=>{const d=document.createElement('div');d.className=c;parent.appendChild(d);return d;};
-    n.animate([{transform:n.style.transform,opacity:1,filter:'blur(0px)'},{transform:'translate(-50%,-50%) scale(14)',opacity:0,filter:'blur(30px)'}],{duration:520,easing:'cubic-bezier(.1,.8,.2,1)',fill:'forwards'});
-    rg.animate([{transform:rg.style.transform||'translate(-50%,-50%) scale(1)',opacity:1,filter:'blur(0px)'},{transform:'translate(-50%,-50%) scale(6)',opacity:0,filter:'blur(16px)'}],{duration:520,easing:'cubic-bezier(.1,.8,.2,1)',fill:'forwards'});
-    sub.style.willChange='transform,opacity';
-    sub.animate([{transform:'translateX(-50%) translateY(0) scale(1)',opacity:1,filter:'blur(0px)'},{transform:'translateX(-50%) translateY(28px) scale(1.6)',opacity:0,filter:'blur(12px)'}],{duration:460,easing:'cubic-bezier(.1,.8,.2,1)',fill:'forwards'});
-    [g1,g2].forEach(g=>g.animate([{opacity:g.style.opacity},{opacity:0}],{duration:200,fill:'forwards'}));
-    add('flash',s).animate([{opacity:.7},{opacity:.15,offset:.25},{opacity:0}],{duration:800,fill:'forwards'});
-    [0,120].forEach(dl=>add('shock').animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(16)',opacity:0}],{duration:900,delay:dl,easing:'ease-out',fill:'both'}));
-    s.animate([{transform:'translate(0,0)'},{transform:'translate(-16px,10px)'},{transform:'translate(14px,-12px)'},{transform:'translate(-9px,7px)'},{transform:'translate(5px,-3px)'},{transform:'translate(0,0)'}],{duration:420});
-    for(let i=0;i<130;i++){
-      const q=add('pt'),a=Math.random()*6.283,d=30+Math.random()*110,r=Math.random();
-      q.style.width=(4+Math.random()*34)+'px';q.style.height=(2+Math.random()*3)+'px';
-      q.style.background=r<.4?'#fff':r<.6?'#8fe3ff':r<.8?'#c79bff':'#ffd36b';
-      q.animate([{transform:`translate(-50%,-50%) rotate(${a}rad) translateX(2vmin)`,opacity:1},{transform:`translate(-50%,-50%) rotate(${a}rad) translateX(${d}vmax)`,opacity:0}],{duration:500+Math.random()*600,easing:'cubic-bezier(.1,.8,.3,1)',fill:'forwards'});
-    }
-    setTimeout(hide,950);
-  }
-  function f(ts){
-    if(done)return;
-    if(t0===null)t0=ts;
-    const p=Math.min((ts-t0)/D,1),cp=curve(p),sc=1+1.35*p*p,j=p>.7?(p-.7)*50:0;
-    const jx=(Math.random()-.5)*j,jy=(Math.random()-.5)*j;
-    const v=val(p);n.textContent=v;g1.textContent=val(Math.max(0,p-.05));g2.textContent=val(Math.max(0,p-.1));
-    rf.style.strokeDashoffset=C*cp;
-    pos(n,sc,undefined,jx,jy);
-    pos(g1,sc*1.12,.4*p+.1,jx*1.5,jy*1.5);
-    pos(g2,sc*1.26,.3*p+.05,-jx*2,-jy*2);
-    pos(rg,1+.38*p*p,undefined,jx*.45,jy*.45);
-    if(p>=1||v==='00'){rf.style.strokeDashoffset=C;s.classList.add('hit');boom();}else requestAnimationFrame(f);
-  }
-  rf.style.strokeDashoffset='0';
-  pos(n,1,1,0,0);pos(g1,1.12,.1,0,0);pos(g2,1.26,.05,0,0);pos(rg,1,1,0,0);
-  s.classList.add('go');
-  s.addEventListener('click',hide);requestAnimationFrame(f);
-})();
+let splashStarted = false;
 
+export function bindSettingsControls(onComplete) {
+  if (splashStarted) return;
+  splashStarted = true;
+  const finish = () => { if (typeof onComplete === 'function') onComplete(); };
+  const s = $('#splash');
+  const reduced = Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (!s || !state.cfg.intro || reduced) {
+    if (s) s.remove();
+    finish();
+    return;
+  }
+  const st = $('#splash .splash-stage') || s;
+  const n = $('#sn'), g1 = $('#g1'), g2 = $('#g2'), rg = $('#sring'), rf = $('#srf'), sub = $('#ssub'), N = 60, D = 2000, C = 289;
+  let done = false, t0 = null;
+  const curve = p => Math.pow(Math.min(Math.max(p, 0), 1), 3.6);
+  const val = p => String(Math.round((1 - curve(p)) * N)).padStart(2, '0');
+  const pos = (el, sc, o, jx = 0, jy = 0) => {
+    el.style.transform = `translate(-50%,-50%) translate(${jx}px,${jy}px) scale(${sc})`;
+    if (o !== undefined) el.style.opacity = o;
+  };
+  function hide() {
+    if (done) return;
+    done = true;
+    let settled = false;
+    const finalize = () => {
+      if (settled) return;
+      settled = true;
+      s.remove();
+      finish();
+    };
+    const onEnd = (e) => {
+      if (e.target === s && e.propertyName === 'opacity') {
+        s.removeEventListener('transitionend', onEnd);
+        finalize();
+      }
+    };
+    s.addEventListener('transitionend', onEnd);
+    s.classList.add('out');
+    setTimeout(() => {
+      s.removeEventListener('transitionend', onEnd);
+      finalize();
+    }, 560);
+  }
+  function boom() {
+    if (done) return;
+    const add = (c, parent = st) => { const d = document.createElement('div'); d.className = c; parent.appendChild(d); return d; };
+    n.animate([{ transform: n.style.transform, opacity: 1, filter: 'blur(0px)' }, { transform: 'translate(-50%,-50%) scale(14)', opacity: 0, filter: 'blur(30px)' }], { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    rg.animate([{ transform: rg.style.transform || 'translate(-50%,-50%) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate(-50%,-50%) scale(6)', opacity: 0, filter: 'blur(16px)' }], { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    sub.style.willChange = 'transform,opacity';
+    sub.animate([{ transform: 'translateX(-50%) translateY(0) scale(1)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translateX(-50%) translateY(28px) scale(1.6)', opacity: 0, filter: 'blur(12px)' }], { duration: 460, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    [g1, g2].forEach(g => g.animate([{ opacity: g.style.opacity }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+    add('flash', s).animate([{ opacity: .7 }, { opacity: .15, offset: .25 }, { opacity: 0 }], { duration: 800, fill: 'forwards' });
+    [0, 120].forEach(dl => add('shock').animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(16)', opacity: 0 }], { duration: 900, delay: dl, easing: 'ease-out', fill: 'both' }));
+    s.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-16px,10px)' }, { transform: 'translate(14px,-12px)' }, { transform: 'translate(-9px,7px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(0,0)' }], { duration: 420 });
+    for (let i = 0; i < 130; i++) {
+      const q = add('pt'), a = Math.random() * 6.283, d = 30 + Math.random() * 110, r = Math.random();
+      q.style.width = (4 + Math.random() * 34) + 'px'; q.style.height = (2 + Math.random() * 3) + 'px';
+      q.style.background = r < .4 ? '#fff' : r < .6 ? '#8fe3ff' : r < .8 ? '#c79bff' : '#ffd36b';
+      q.animate([{ transform: `translate(-50%,-50%) rotate(${a}rad) translateX(2vmin)`, opacity: 1 }, { transform: `translate(-50%,-50%) rotate(${a}rad) translateX(${d}vmax)`, opacity: 0 }], { duration: 500 + Math.random() * 600, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(hide, 950);
+  }
+  function f(ts) {
+    if (done) return;
+    if (t0 === null) t0 = ts;
+    const p = Math.min((ts - t0) / D, 1), cp = curve(p), sc = 1 + 1.35 * p * p, j = p > .7 ? (p - .7) * 50 : 0;
+    const jx = (Math.random() - .5) * j, jy = (Math.random() - .5) * j;
+    const v = val(p); n.textContent = v; g1.textContent = val(Math.max(0, p - .05)); g2.textContent = val(Math.max(0, p - .1));
+    rf.style.strokeDashoffset = C * cp;
+    pos(n, sc, undefined, jx, jy);
+    pos(g1, sc * 1.12, .4 * p + .1, jx * 1.5, jy * 1.5);
+    pos(g2, sc * 1.26, .3 * p + .05, -jx * 2, -jy * 2);
+    pos(rg, 1 + .38 * p * p, undefined, jx * .45, jy * .45);
+    if (p >= 1 || v === '00') { rf.style.strokeDashoffset = C; s.classList.add('hit'); boom(); } else requestAnimationFrame(f);
+  }
+  rf.style.strokeDashoffset = '0';
+  pos(n, 1, 1, 0, 0); pos(g1, 1.12, .1, 0, 0); pos(g2, 1.26, .05, 0, 0); pos(rg, 1, 1, 0, 0);
+  s.classList.add('go');
+  s.addEventListener('click', hide);
+  requestAnimationFrame(f);
 }

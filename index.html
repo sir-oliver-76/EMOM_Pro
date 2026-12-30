@@ -12,6 +12,47 @@
 <link id="apple-icon" rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link id="fav-icon" rel="icon" type="image/png" href="./icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script>
+(function(){
+  var r=document.documentElement;
+  var intro=true,theme='obsidian-violet',customAcc='';
+  try{
+    var c=JSON.parse(localStorage.getItem('cal-timer2')||'null');
+    if(c&&typeof c==='object'){
+      if(c.intro===false)intro=false;
+      if(typeof c.theme==='string'&&c.theme)theme=c.theme;
+      if(typeof c.acc==='string'&&/^#[0-9a-fA-F]{6}$/.test(c.acc.trim()))customAcc=c.acc.trim();
+    }
+  }catch(_){}
+  var presets={'obsidian-violet':'#8B70E0',carbon:'#D44A4A',ice:'#3A9FD0',amber:'#D49022',acid:'#8CB83E'};
+  var light=theme==='light'||(theme==='auto'&&window.matchMedia&&!window.matchMedia('(prefers-color-scheme:dark)').matches);
+  var reduced=Boolean(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);
+  var resolved=light?'light':(presets[theme]?theme:'obsidian-violet');
+  var bg=light?'#e6e9ef':'#0b0c0e';
+  r.dataset.theme=resolved;
+  r.style.backgroundColor=bg;
+  if(customAcc)r.style.setProperty('--acc',customAcc);
+  else if(presets[resolved])r.style.setProperty('--acc',presets[resolved]);
+  r.dataset.boot=(intro&&!reduced)?'splash':'loading';
+  var mt=document.querySelector('meta[name="theme-color"]');
+  if(mt)mt.content=bg;
+})();
+</script>
+<style id="boot-gate">
+html,body{margin:0;background:#0b0c0e}
+html[data-theme="light"],html[data-theme="light"] body{background:#e6e9ef}
+html[data-boot="splash"] #nav,
+html[data-boot="splash"] main,
+html[data-boot="splash"] .app-bg-photo,
+html[data-boot="splash"] .app-bg-tint,
+html[data-boot="loading"] #nav,
+html[data-boot="loading"] main,
+html[data-boot="loading"] .app-bg-photo,
+html[data-boot="loading"] .app-bg-tint{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html[data-boot="splash"] #splash:not(.out){position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;background:#0b0c0e;opacity:1!important;visibility:visible!important}
+html[data-boot="loading"] #splash,
+html[data-boot="ready"] #splash{display:none!important}
+</style>
 <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
