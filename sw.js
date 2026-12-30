@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.6-mod8';
+const CACHE_NAME = 'emom-pro-static-v0.9.6-mod9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -81,7 +81,14 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .then((cache) => Promise.all(
+        STATIC_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' })).then((res) => {
+            if (!res.ok) throw new Error('SW precache failed: ' + url + ' (' + res.status + ')');
+            return cache.put(url, res);
+          })
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -106,10 +113,10 @@ self.addEventListener('fetch', (event) => {
   const relPath = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : null;
   if (relPath === null) return;
 
-  // Navigation requests: network-first with offline fallback to cached shell
+  // Navigation requests: network-first (revalidating HTTP cache) with offline fallback to cached shell
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -126,10 +133,10 @@ self.addEventListener('fetch', (event) => {
   const isSrcModule = relPath.startsWith('src/') && /\.(?:js|css|json)$/i.test(relPath);
   const isStaticListed = STATIC_ASSETS.includes('./' + relPath);
 
-  // /src/* JS/CSS/JSON modules: network-first with offline cache fallback so code updates always take effect immediately
+  // /src/* JS/CSS/JSON modules: network-first (revalidating HTTP cache) with offline fallback so code updates take effect immediately
   if (isSrcModule) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
