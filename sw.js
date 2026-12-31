@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.6-mod11';
+const CACHE_NAME = 'emom-pro-static-v0.9.6-mod12';
 const STATIC_ASSETS = [
   './',
   './index.html',

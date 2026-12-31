@@ -654,9 +654,9 @@ main#setup{
   color:var(--acc-ink);
 }
 .hero-desc{
-  font-size:.86rem;
+  font-size:.84rem;
   line-height:1.4;
-  min-height:2.8em;
+  min-height:calc(3 * 1.4em + 4px);
   color:var(--mut);
   margin:0;
   display:flex;
@@ -669,6 +669,12 @@ main#setup{
   flex-wrap:wrap;
   align-items:center;
   gap:1px 6px;
+  min-height:1.4em;
+}
+.hero-line-empty{
+  visibility:hidden;
+  pointer-events:none;
+  user-select:none;
 }
 .hero-unit{white-space:nowrap}
 .hero-sep{opacity:.55}

@@ -36,27 +36,37 @@ export function render(){
   $('#tabs').innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" class="${k===state.cfg.mode?'on':''}">${esc(modeLabel(k))}</button>`).join('');
   const c=state.cfg[state.cfg.mode],E=names(),hd=$('#hdesc');
   if(hd){
-    let desc='';
     const line=(...parts)=>`<span class="hero-line">${parts.join('')}</span>`;
-    const unit=txt=>`<span class="hero-unit">${txt}</span>`;
+    const emptyLine='<span class="hero-line hero-line-empty" aria-hidden="true">&nbsp;</span>';
+    const unit=txt=>`<span class="hero-unit">${esc(txt)}</span>`;
     const sep='<span class="hero-sep" aria-hidden="true">·</span>';
-    const secU=esc(t('common.secUnit'));
+    let lines=[];
     if(state.cfg.mode==='emom'){
-      const exTxt=tp('unit.exercise',E.length);
-      const line1=c.re?line(unit(exTxt),sep,unit(`${c.iv} ${secU}`),sep,unit(t('train.heroRestShort',{s:c.re}))):line(unit(exTxt),sep,unit(`${c.iv} ${secU}`));
-      const line2=line(unit(tp('unit.round',c.d)));
-      desc=line1+line2;
+      const line1=line(unit(tp('unit.exercise',E.length)),sep,unit(tp('unit.round',c.d)));
+      const line2=line(unit(t('train.heroWorkShort',{s:c.iv})),sep,unit(c.re>0?t('train.heroRestShort',{s:c.re}):t('train.heroRestOff')));
+      const line3=line(unit(c.rs>0?t('train.heroSetRestShort',{s:c.rs}):t('train.heroSetRestOff')));
+      lines=[line1,line2,line3];
     }else if(state.cfg.mode==='tab'&&state.activeGenMix){
-      desc=line(unit(`${modeLabel('mix')}: ${modeLabel('emom')} ${state.activeGenMix.emom.iv}/${state.activeGenMix.emom.re}s`),sep,unit(`${modeLabel('tab')} ${state.activeGenMix.tab.w}/${state.activeGenMix.tab.re}s`))+line(unit(tp('unit.round',state.activeGenMix.d)));
+      const mix=state.activeGenMix;
+      const line1=line(unit(`${modeLabel('mix')}: ${tp('unit.exercise',E.length)}`),sep,unit(tp('unit.round',mix.d)));
+      const line2=line(unit(`${modeLabel('emom')} ${mix.emom.iv}/${mix.emom.re}${t('common.secShort')}`),sep,unit(`${modeLabel('tab')} ${mix.tab.w}/${mix.tab.re}${t('common.secShort')}`));
+      const line3=line(unit(mix.rs>0?t('train.heroSetRestShort',{s:mix.rs}):t('train.heroSetRestOff')));
+      lines=[line1,line2,line3];
     }else if(state.cfg.mode==='tab'){
-      desc=line(unit(t('train.heroWork',{s:c.w})),sep,unit(t('train.heroRest',{s:c.re})))+line(unit(tp('unit.round',c.d)));
+      const line1=line(unit(tp('unit.exercise',E.length)),sep,unit(tp('unit.round',c.d)));
+      const line2=line(unit(t('train.heroWorkShort',{s:c.w})),sep,unit(c.re>0?t('train.heroRestShort',{s:c.re}):t('train.heroRestOff')));
+      const line3=line(unit(c.rs>0?t('train.heroSetRestShort',{s:c.rs}):t('train.heroSetRestOff')));
+      lines=[line1,line2,line3];
     }else if(state.cfg.mode==='amrap'){
-      const exTxt=tp('unit.exercise',E.length);
-      desc=line(unit(exTxt),sep,unit(t('train.heroMaxRounds')))+line(unit(tp('unit.minute',c.m)));
+      const line1=line(unit(tp('unit.exercise',E.length)),sep,unit(t('train.heroMaxRounds')));
+      const line2=line(unit(tp('unit.minute',c.m)));
+      lines=[line1,line2,emptyLine];
     }else{
-      desc=line(unit(t('train.heroOneShot')))+line(unit(t('train.heroSetRests')));
+      const line1=line(unit(t('train.heroOneShot')));
+      const line2=line(unit(t('train.heroSetRestShort',{s:c.s})));
+      lines=[line1,line2,emptyLine];
     }
-    hd.innerHTML=desc;
+    hd.innerHTML=lines.join('');
   }
 
   let h='<section class="card">';
