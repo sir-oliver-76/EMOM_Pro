@@ -438,12 +438,6 @@ export async function initApp() {
     }
   };
 
-  // Start intro animation synchronously before any async loading so menu never flashes
-  bindSettingsControls(() => {
-    splashDone = true;
-    tryRevealApp();
-  });
-
   // Ensure default preset workouts exist once all modules are initialized
   try {
     const hadPresetsFlag = Boolean(localStorage.getItem(PRESETS_KEY));
@@ -521,7 +515,6 @@ export async function initApp() {
   makeAppIcon();
   loadVoices();
   applyTheme();
-  warmEmomAssets();
   GamificationEngine.renderStatusBar();
   GamificationEngine.renderAthleteCard();
   renderProgressSummary();
@@ -535,6 +528,39 @@ export async function initApp() {
   render();
 
   appReady = true;
+
+  // Wait briefly for fonts and initial layout frames to settle without ever hanging in throttled iframes
+  const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (state.cfg.intro && !reduced) {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([
+          document.fonts.ready,
+          new Promise((resolve) => setTimeout(resolve, 100))
+        ]);
+      }
+    } catch (_) {}
+    await Promise.race([
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      }),
+      new Promise((resolve) => setTimeout(resolve, 60))
+    ]);
+  }
+
+  bindSettingsControls(() => {
+    splashDone = true;
+    tryRevealApp();
+  });
+  setTimeout(warmEmomAssets, 180);
+  setTimeout(() => {
+    if (document.documentElement.dataset.boot !== 'ready') {
+      const sp = $('#splash');
+      if (sp) sp.remove();
+      splashDone = true;
+      tryRevealApp();
+    }
+  }, 4500);
   tryRevealApp();
 
   emit('app:ready', { state });

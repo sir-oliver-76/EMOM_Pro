@@ -413,7 +413,16 @@ export function bindSettingsControls(onComplete) {
   }
   rf.style.strokeDashoffset = '0';
   pos(n, 1, 1, 0, 0); pos(g1, 1.12, .1, 0, 0); pos(g2, 1.26, .05, 0, 0); pos(rg, 1, 1, 0, 0);
-  s.classList.add('go');
   s.addEventListener('click', hide);
-  requestAnimationFrame(f);
+  let started = false;
+  const startFrame = (ts) => {
+    if (done || started) return;
+    started = true;
+    t0 = ts;
+    s.classList.add('go');
+    f(ts);
+  };
+  requestAnimationFrame(startFrame);
+  setTimeout(() => startFrame(performance.now()), 80);
+  setTimeout(hide, D + 1400);
 }

@@ -4475,8 +4475,6 @@ input[type=color]{width:56px;height:42px;padding:2px;border:0;border-radius:10px
   left:0;
   right:0;
   bottom:0;
-  width:100%;
-  height:100%;
   padding:0;
   margin:0;
   box-sizing:border-box;
@@ -4487,6 +4485,7 @@ input[type=color]{width:56px;height:42px;padding:2px;border:0;border-radius:10px
   z-index:10060;
   background:#0b0c0e;
   overflow:hidden;
+  touch-action:none;
   opacity:0;
   visibility:hidden;
   will-change:transform,opacity;
@@ -4509,14 +4508,14 @@ html[data-boot="ready"] .app-bg-tint{transition:opacity .26s ease}
   justify-content:center;
   pointer-events:none;
 }
-#splash .rings{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:0;background:repeating-radial-gradient(circle,transparent 0 46px,color-mix(in srgb,var(--acc) 22%,transparent) 47px 48px);transform:translate(-50%,-50%) scale(.4);opacity:0;transform-origin:center center;will-change:transform,opacity}
+#splash .rings{position:absolute;left:50%;top:50%;width:110vmax;height:110vmax;margin:0;background:repeating-radial-gradient(circle,transparent 0 46px,color-mix(in srgb,var(--acc) 22%,transparent) 47px 48px);transform:translate(-50%,-50%) scale(.4);opacity:0;transform-origin:center center;will-change:transform,opacity}
 #splash.go .rings{animation:srg 2s cubic-bezier(.5,0,1,1) both}
 #splash .vig{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;transform:translate(-50%,-50%);background:radial-gradient(circle,color-mix(in srgb,var(--acc) 25%,transparent),transparent 55%),radial-gradient(circle,transparent 40%,#000 100%);pointer-events:none}
 #sring{display:block;position:absolute;top:0;left:0;width:100%;height:100%;margin:0;transform:translate3d(0,0,0) scale(1);transform-origin:50% 50%;overflow:visible;pointer-events:none;will-change:transform,opacity}
 #sring .srb,#sring .srf{fill:none;stroke-width:6}
 #sring .srb{stroke:rgba(255,255,255,.12)}
 #sring .srf{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:0;filter:drop-shadow(0 0 10px var(--acc))}
-#ssub{position:absolute;left:50%;top:calc(100% + clamp(18px,4vw,30px));width:100vw;margin:0 0 0 -50vw;text-align:center;transform:translate3d(0,0,0) scale(1);transform-origin:50% 50%;font-family:system-ui,-apple-system,'Space Grotesk',sans-serif;font-size:clamp(14px,3.6vw,22px);font-weight:900;font-style:italic;letter-spacing:.16em;color:#ffffff;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 18px color-mix(in srgb,var(--acc) 55%,transparent);pointer-events:none;will-change:transform,opacity}
+#ssub{position:absolute;left:0;right:0;top:calc(100% + clamp(18px,4vw,30px));width:100%;margin:0;display:flex;justify-content:center;text-align:center;transform:translate3d(0,0,0) scale(1);transform-origin:50% 50%;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:clamp(14px,3.6vw,22px);font-weight:900;font-style:italic;letter-spacing:.16em;color:#ffffff;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 18px color-mix(in srgb,var(--acc) 55%,transparent);pointer-events:none;will-change:transform,opacity}
 .sn,.sg{position:absolute;top:0;left:0;right:0;bottom:0;margin:0;display:flex;align-items:center;justify-content:center;transform:translate3d(0,0,0) scale(1);transform-origin:50% 50%;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:200;font-size:min(19vw,108px);line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;will-change:transform,opacity}
 .sg{mix-blend-mode:screen;filter:blur(3px);opacity:.1}
 #g1{color:color-mix(in srgb,var(--acc) 65%,#fff);transform:translate3d(0,0,0) scale(1.12);opacity:.1}
