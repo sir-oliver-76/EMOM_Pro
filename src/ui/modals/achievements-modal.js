@@ -810,7 +810,7 @@ export function renderAchievementsCard(now=Date.now()){
     return `<div class="ach-ch-item ${done?'done':''}">
       <div class="ach-ch-top">
         <span>${esc(ch.title)}</span>
-        <span class="ach-ch-xp">${done?`${getCheckBadgeHtml('is-accent')}<span>${esc(t('ach.xpEarned',{xp:ch.xp}))}</span>`:`+${ch.xp} XP`}</span>
+        <span class="ach-ch-xp">${done?`${getCheckBadgeHtml('is-accent')}<span>${esc(t('ach.xpEarned',{xp:ch.xp}))}</span>`:`+${ch.xp}\u00a0XP`}</span>
       </div>
       <div class="ach-ch-sub"><span>${esc(ch.kind)}</span><span>${esc(statusTxt)}</span></div>
       <div class="ach-pbar" aria-hidden="true"><div class="ach-pfill" style="width:${pct}%"></div></div>

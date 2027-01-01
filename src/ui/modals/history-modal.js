@@ -58,7 +58,7 @@ export function openHistoryModal(){
         ${badgeHtml}
       </div>
       <div class="hist-item-r">
-        <span class="hist-xp ${xp>0?'':'zero'}">${getSymbolSvg('bolt','bolt')}<span>+ ${xp} XP</span></span>
+        <span class="hist-xp ${xp>0?'':'zero'}">${getSymbolSvg('bolt','bolt')}<span>+\u00a0${xp}\u00a0XP</span></span>
         <i class="chev" aria-hidden="true"></i>
       </div>
     </button>`;

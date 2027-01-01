@@ -160,7 +160,7 @@ export function render(){
         <b>${esc(t('train.xpReward'))}</b>
         <small>${esc(xpNote)}</small>
       </div>
-      <span class="sum-xp-pill ${xpEst.totalEarned>0?'':'zero'}">${getSymbolSvg('bolt','bolt')}<span>+ ${xpEst.totalEarned} XP</span></span>
+      <span class="sum-xp-pill ${xpEst.totalEarned>0?'':'zero'}">${getSymbolSvg('bolt','bolt')}<span>+\u00a0${xpEst.totalEarned}\u00a0XP</span></span>
     </div>
   </div>`;
 

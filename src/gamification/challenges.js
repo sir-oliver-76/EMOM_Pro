@@ -577,7 +577,7 @@ export const GamificationEngine=(()=>{
           <div class="gam-xp-track" aria-label="${esc(heroLabel('xpProgress','gam.xpProgress'))}">
             <div class="gam-xp-fill" style="width:${lv.pct}%"></div>
           </div>
-          <span class="gam-xp-txt">${BOLT_SVG}<span>${lv.currentXp} / ${lv.nextXp} XP</span></span>
+          <span class="gam-xp-txt">${BOLT_SVG}<span>${lv.currentXp}\u00a0/\u00a0${lv.nextXp}\u00a0XP</span></span>
         </div>
       </div>`;
     if(keepImg){
@@ -672,7 +672,7 @@ export const GamificationEngine=(()=>{
               <div class="ath-bar-fill" style="width:${lv.pct}%"></div>
             </div>
             <div class="ath-sub">
-              <span class="ath-xp-val">${BOLT_SVG}<span>${lv.currentXp} / ${lv.nextXp} XP</span></span>
+              <span class="ath-xp-val">${BOLT_SVG}<span>${lv.currentXp}\u00a0/\u00a0${lv.nextXp}\u00a0XP</span></span>
               <span>${lv.pct}%</span>
             </div>
           </div>
@@ -859,19 +859,19 @@ export const GamificationEngine=(()=>{
       const mins=fmtLocaleNumStr((res.eligibleSec/60).toFixed(1).replace('.0',''));
       const multNote=res.intensityMultiplier>1?t('gam.sumMultReducedBoost',{m:mins}):t('gam.sumMultReduced',{m:mins});
       breakdownHtml=`
-        <div class="gam-row pos"><span>${esc(t('gam.sumReducedBase'))} <small>(${esc(multNote)})</small></span><b>+${res.baseXp} XP</b></div>
+        <div class="gam-row pos"><span>${esc(t('gam.sumReducedBase'))} <small>(${esc(multNote)})</small></span><b>+${res.baseXp}\u00a0XP</b></div>
         <div class="gam-warn">${esc(t('gam.sumReducedWarn',{pct:pctDone,act:fmt(res.workoutSec),plan:fmt(res.plannedSec)}))}</div>
         ${res.capReached?`<div class="gam-warn">${esc(t('gam.sumCapWarn'))}</div>`:''}
-        <div class="gam-row tot"><span>${esc(t('gam.sumTotal'))}</span><b class="gam-row-xp">${BOLT_SVG}<span>+${res.totalEarned} XP</span></b></div>`;
+        <div class="gam-row tot"><span>${esc(t('gam.sumTotal'))}</span><b class="gam-row-xp">${BOLT_SVG}<span>+${res.totalEarned}\u00a0XP</span></b></div>`;
     }else{
       const mins=fmtLocaleNumStr((res.eligibleSec/60).toFixed(1).replace('.0',''));
       const multNote=res.intensityMultiplier>1?t('gam.sumMultBoost',{m:mins}):t('gam.sumMultBase',{m:mins});
       breakdownHtml=`
-        <div class="gam-row pos"><span>${esc(t('gam.sumBase'))} <small>(${esc(multNote)})</small></span><b>+${res.baseXp} XP</b></div>
-        <div class="gam-row pos"><span>${esc(t('gam.sumFinishBonus'))}</span><b>+${res.completionBonus} XP</b></div>
-        ${res.firstOfDayBonus?`<div class="gam-row pos"><span>${esc(t('gam.sumFirstBonus'))} <small>${esc(t('gam.sumFirstSub'))}</small></span><b>+${res.firstOfDayBonus} XP</b></div>`:''}
+        <div class="gam-row pos"><span>${esc(t('gam.sumBase'))} <small>(${esc(multNote)})</small></span><b>+${res.baseXp}\u00a0XP</b></div>
+        <div class="gam-row pos"><span>${esc(t('gam.sumFinishBonus'))}</span><b>+${res.completionBonus}\u00a0XP</b></div>
+        ${res.firstOfDayBonus?`<div class="gam-row pos"><span>${esc(t('gam.sumFirstBonus'))} <small>${esc(t('gam.sumFirstSub'))}</small></span><b>+${res.firstOfDayBonus}\u00a0XP</b></div>`:''}
         ${res.capReached?`<div class="gam-warn">${esc(t('gam.sumCapWarn'))}</div>`:''}
-        <div class="gam-row tot"><span>${esc(t('gam.sumTotal'))}</span><b class="gam-row-xp">${BOLT_SVG}<span>+${res.totalEarned} XP</span></b></div>`;
+        <div class="gam-row tot"><span>${esc(t('gam.sumTotal'))}</span><b class="gam-row-xp">${BOLT_SVG}<span>+${res.totalEarned}\u00a0XP</span></b></div>`;
     }
 
     const shields=[0,1].map(i=>`<span class="gam-sh ${i<res.streak.freezes?'on':''}" aria-label="${esc(t('streak.freezeLabel'))}">${SHIELD_SVG}</span>`).join('');
@@ -931,7 +931,7 @@ export const GamificationEngine=(()=>{
         </div>
         <div class="gam-prog-track"><div class="gam-prog-fill" id="gam-mfill" style="width:${startPct}%"></div></div>
         <div class="gam-prog-foot">
-          <span class="gam-prog-xp">${BOLT_SVG}<span>${lv.currentXp} / ${lv.nextXp} XP</span></span>
+          <span class="gam-prog-xp">${BOLT_SVG}<span>${lv.currentXp}\u00a0/\u00a0${lv.nextXp}\u00a0XP</span></span>
           <span>${esc(t('gam.sumNextLv',{xp:Math.max(0,lv.nextXp-lv.currentXp),lv:lv.level+1}))}</span>
         </div>
       </div>

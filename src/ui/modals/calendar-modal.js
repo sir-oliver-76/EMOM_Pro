@@ -142,7 +142,7 @@ export function renderCalendarModal(){
             <span class="cal-entry-tag">${esc(modeLabel(md)||'EMOM')}</span>
             <span class="cal-entry-title">${esc(presetDisplayTitle(item.title||t('cal.appEntryFallback')))}</span>
           </div>
-          <div class="cal-entry-meta">${esc(dur)} ${esc(t('common.min'))} · ${esc(roundLbl)}${xp>0?` · +${xp} XP`:''}</div>
+          <div class="cal-entry-meta">${esc(dur)} ${esc(t('common.min'))} · ${esc(roundLbl)}${xp>0?` · +${xp}\u00a0XP`:''}</div>
         </div>
         <i class="chev" aria-hidden="true"></i>
       </button>`;

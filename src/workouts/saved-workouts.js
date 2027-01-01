@@ -90,7 +90,7 @@ export function wRender(){
       <div class="wk-foot">
         <div class="wk-pills">
           <span class="wk-pill">${esc(d.pill)}</span>
-          <span class="wk-xp ${d.xp>0?'':'zero'}">${getSymbolSvg('bolt','bolt')}<span>+ ${d.xp} XP</span></span>
+          <span class="wk-xp ${d.xp>0?'':'zero'}">${getSymbolSvg('bolt','bolt')}<span>+\u00a0${d.xp}\u00a0XP</span></span>
         </div>
         <button type="button" class="wk-start" data-ws="${esc(n)}">${esc(t('work.start'))}</button>
       </div>

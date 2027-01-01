@@ -1465,6 +1465,7 @@ input[type=text],input[type=number]{
   font-size:.76rem;font-weight:800;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
+  flex-shrink:0;
 }
 .wk-xp .emom-ico-bolt{width:12px;height:12px}
 :root[data-theme="light"] .wk-xp{color:var(--acc-ink)}
@@ -6765,13 +6766,23 @@ body.emom-modal-open{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:10px;
   padding:4px 0;
   font-size:.88rem;
   font-weight:600;
 }
+.gam-row > span,
+.gam-row > small:first-child{
+  min-width:0;
+  flex:1 1 auto;
+}
 .gam-row small{color:var(--mut);font-weight:500}
-.gam-row b{font-weight:800;font-variant-numeric:tabular-nums}
+.gam-row b{
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  flex-shrink:0;
+}
 .gam-row.pos b{color:var(--acc-ink)}
 :root[data-theme="light"] .gam-row.pos b{color:var(--acc-ink)}
 .gam-row.tot{
@@ -6852,21 +6863,28 @@ body.emom-modal-open{
   display:inline-flex;
   align-items:center;
   gap:4px;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .gam-row-xp .emom-ico-bolt{width:14px;height:14px}
 .gam-prog-foot{
   display:flex;
+  align-items:center;
   justify-content:space-between;
+  gap:8px;
   font-size:.75rem;
   color:var(--mut);
   font-weight:700;
   margin-top:6px;
   font-variant-numeric:tabular-nums;
 }
+.gam-prog-foot > span:last-child{text-align:right}
 .gam-prog-xp{
   display:inline-flex;
   align-items:center;
   gap:4px;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .gam-prog-xp .emom-ico-bolt{width:12px;height:12px;color:var(--acc-ink)}
 .gam-streak-box{
