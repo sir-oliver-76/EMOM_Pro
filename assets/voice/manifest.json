@@ -1,0 +1,92 @@
+{
+ "prep": [
+  "prep_1.mp3",
+  "prep_2.mp3",
+  "prep_3.mp3"
+ ],
+ "firstEx": [
+  "firstEx_1.mp3",
+  "firstEx_2.mp3"
+ ],
+ "go": [
+  "go_1.mp3",
+  "go_2.mp3",
+  "go_3.mp3"
+ ],
+ "r1": [
+  "r1_1.mp3"
+ ],
+ "r2": [
+  "r2_1.mp3"
+ ],
+ "r3": [
+  "r3_1.mp3"
+ ],
+ "r4": [
+  "r4_1.mp3"
+ ],
+ "r5": [
+  "r5_1.mp3"
+ ],
+ "r6": [
+  "r6_1.mp3"
+ ],
+ "r7": [
+  "r7_1.mp3"
+ ],
+ "r8": [
+  "r8_1.mp3"
+ ],
+ "r9": [
+  "r9_1.mp3"
+ ],
+ "r10": [
+  "r10_1.mp3"
+ ],
+ "lastEx": [
+  "lastEx_1.mp3",
+  "lastEx_2.mp3",
+  "lastEx_3.mp3"
+ ],
+ "rest": [
+  "rest_1.mp3",
+  "rest_2.mp3",
+  "rest_3.mp3"
+ ],
+ "setRest": [
+  "setRest_1.mp3",
+  "setRest_2.mp3"
+ ],
+ "next": [
+  "next_1.mp3",
+  "next_2.mp3"
+ ],
+ "almostNext": [
+  "almostNext_1.mp3",
+  "almostNext_2.mp3"
+ ],
+ "last60": [
+  "last60_1.mp3",
+  "last60_2.mp3"
+ ],
+ "last30": [
+  "last30_1.mp3",
+  "last30_2.mp3"
+ ],
+ "last10": [
+  "last10_1.mp3",
+  "last10_2.mp3"
+ ],
+ "halfway": [
+  "halfway_1.mp3",
+  "halfway_2.mp3"
+ ],
+ "done": [
+  "done_1.mp3",
+  "done_2.mp3",
+  "done_3.mp3"
+ ],
+ "doneShort": [
+  "doneShort_1.mp3"
+ ]
+}
