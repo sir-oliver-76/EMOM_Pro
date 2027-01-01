@@ -18,7 +18,7 @@ import {
   unlockAudio, playStartSound, playFinalSound, playStartPhaseTone,
   playPhaseTone, playCompleteTone, setMute, beep, clampCdLevel
 } from "../audio/audio-manager.js";
-import { say, cancelSpeech } from "../audio/voice.js";
+import { speakCue, cancelSpeech, warmVoiceClips } from "../audio/voice.js";
 import { triggerHaptic } from "../audio/haptics.js";
 import { WakeLockManager, lock, unlock } from "../platform/wake-lock.js";
 import { GamificationEngine } from "../gamification/challenges.js";
@@ -237,11 +237,48 @@ export function startPhase(i){
     nxEl.innerHTML='';
   }
   fitSingleLine(nxEl);
-  let s;
-  if(p.t==='prep')s=t('voice.prep')+(p.nx?' '+t('voice.firstEx',{ex:p.nx}):'');
-  else if(p.t==='rest')s=(p.label==='SATZPAUSE'?t('voice.setRest'):t('voice.rest'))+(p.nx?'. '+t('voice.next',{ex:p.nx}):'');
-  else if(state.cfg.mode==='amrap')s=t('voice.amrapGo',{ex:p.ex});
-  else s=((p.last?t('voice.lastEx'):(p.j===1&&p.n>1?t('voice.roundN',{r:p.r}):''))+p.ex)||t('voice.go');
+  const cleanSpokenEx=(str)=>String(str||'').replace(/\s*·\s*/g,', ').trim();
+  const segments=[];
+  let fallbackFull='';
+  if(p.t==='prep'){
+    const nxSpoken=cleanSpokenEx(p.nx);
+    fallbackFull=t('voice.prep')+(nxSpoken?' '+t('voice.firstEx',{ex:nxSpoken}):'');
+    segments.push({key:'prep',fallback:t('voice.prep'),fallbackFull:t('voice.prep')});
+    if(nxSpoken){
+      segments.push({key:'firstEx',exText:nxSpoken,fallbackFull:t('voice.firstEx',{ex:nxSpoken})});
+    }
+  }else if(p.t==='rest'){
+    const isSet=p.label==='SATZPAUSE';
+    const restKey=isSet?'setRest':'rest';
+    const restFb=isSet?t('voice.setRest'):t('voice.rest');
+    const nxSpoken=cleanSpokenEx(p.nx);
+    fallbackFull=restFb+(nxSpoken?'. '+t('voice.next',{ex:nxSpoken}):'');
+    segments.push({key:restKey,fallback:restFb,fallbackFull:restFb});
+    if(nxSpoken){
+      segments.push({key:'next',exText:nxSpoken,fallbackFull:t('voice.next',{ex:nxSpoken})});
+    }
+  }else if(state.cfg.mode==='amrap'){
+    const exSpoken=cleanSpokenEx(p.ex);
+    fallbackFull=t('voice.amrapGo',{ex:exSpoken});
+    segments.push({key:'go',exText:exSpoken,fallbackFull});
+  }else{
+    const exSpoken=cleanSpokenEx(p.ex);
+    const roundStr=p.last?t('voice.lastEx'):(p.j===1&&p.n>1?t('voice.roundN',{r:p.r}):'');
+    fallbackFull=(roundStr+exSpoken)||t('voice.go');
+    if(p.last){
+      segments.push({key:'lastEx',exText:exSpoken,fallbackFull});
+    }else if(p.j===1&&p.n>1){
+      if(p.r>=1&&p.r<=10){
+        segments.push({key:'r'+p.r,exText:exSpoken,fallbackFull});
+      }else{
+        segments.push({text:fallbackFull});
+      }
+    }else if(exSpoken){
+      segments.push({text:exSpoken});
+    }else{
+      segments.push({key:'go',fallback:t('voice.go'),fallbackFull:t('voice.go')});
+    }
+  }
   const isInitialStart=(i===0&&p.t!=='prep')||(i===1&&state.ph[0]&&state.ph[0].t==='prep');
   const isRoundRest=p.t==='rest'&&p.label==='SATZPAUSE';
   const phaseKind=isRoundRest?'roundRest':(p.t==='rest'?'rest':'work');
@@ -256,7 +293,7 @@ export function startPhase(i){
   }else{
     state.justStartedInitial=false;
   }
-  if(!VOICE_DISABLED)say(s);
+  if(!VOICE_DISABLED)speakCue(segments,fallbackFull);
 }
 export function tick(){
   if(state.paused||state.finished)return;
@@ -279,10 +316,23 @@ export function tick(){
   state.lastSec=sec;
   if(sec<=3&&!skipFirst)playStartPhaseTone('countdown',{sec});
   else if(state.cfg.tick&&p.t!=='prep'&&!firstTick&&!skipFirst)beep(1500,.03,'tick');
-  if(sec===10&&p.d>=20&&p.t!=='prep')say(p.t==='rest'?t('voice.almostNext'):t('voice.last10'));
-  if(sec===30&&p.d>=90&&p.t==='work')say(t('voice.last30'));
-  if(sec===60&&p.d>=150&&p.t==='work')say(t('voice.last60'));
-  if(state.cfg.mode==='amrap'&&p.d>=240&&sec===Math.round(p.d/2))say(t('voice.halfway'));
+  if(sec===10&&p.d>=20&&p.t!=='prep'){
+    const k10=p.t==='rest'?'almostNext':'last10';
+    const fb10=t('voice.'+k10);
+    speakCue([{key:k10,fallback:fb10,fallbackFull:fb10}],fb10);
+  }
+  if(sec===30&&p.d>=90&&p.t==='work'){
+    const fb30=t('voice.last30');
+    speakCue([{key:'last30',fallback:fb30,fallbackFull:fb30}],fb30);
+  }
+  if(sec===60&&p.d>=150&&p.t==='work'){
+    const fb60=t('voice.last60');
+    speakCue([{key:'last60',fallback:fb60,fallbackFull:fb60}],fb60);
+  }
+  if(state.cfg.mode==='amrap'&&p.d>=240&&sec===Math.round(p.d/2)){
+    const fbHalf=t('voice.halfway');
+    speakCue([{key:'halfway',fallback:fbHalf,fallbackFull:fbHalf}],fbHalf);
+  }
 }
 export function next(wasSkipped){
   if(state.finished)return;
@@ -303,6 +353,7 @@ export async function finish(){
   clearSweep();
   lastDisplayedFrac=0;
   clearInterval(state.iv);state.iv=null;state.finished=true;state.timerRunning=false;
+  cancelSpeech();
   setRingProgress(0,0);
   updateTimeDisplay('0:00');
   if(state.stArm){clearTimeout(state.stArm);state.stArm=null;}
@@ -370,7 +421,9 @@ export async function finish(){
   renderAchievementsCard();
   renderBackupReminder();
   const notFulfilled=gamResult.xpStatus==='too_short'||gamResult.xpStatus==='incomplete_zero';
-  say(notFulfilled?t('voice.doneShort'):t('voice.done'));
+  const doneKey=notFulfilled?'doneShort':'done';
+  const doneFb=t('voice.'+doneKey);
+  speakCue([{key:doneKey,fallback:doneFb,fallbackFull:doneFb}],doneFb);
   triggerHaptic('success');
   $('#run').hidden=true;$('#run').className='';
   document.documentElement.classList.remove('run-open');
@@ -388,7 +441,7 @@ export function stopAll(){
   const totElStop=$('#tot');if(totElStop)totElStop.textContent='';
   const barElStop=$('#bar');if(barElStop)barElStop.innerHTML='<i></i>';
   unlock();
-  if(!VOICE_DISABLED)try{speechSynthesis.cancel();}catch(e){}
+  if(!VOICE_DISABLED)cancelSpeech();
   $('#run').hidden=true;$('#run').className='';$('#pause').style.display='';$('#pause').textContent=t('timer.pause');$('#skip').textContent=t('timer.skip');$('#stop').textContent=t('timer.stop');$('#plus').hidden=true;
   document.documentElement.classList.remove('run-open');
   const qShStop=$('#run-qsheet');if(qShStop)qShStop.hidden=true;
@@ -411,7 +464,7 @@ export function setPause(v){
     const runEl=$('#run');if(runEl)runEl.classList.add('is-paused');
     syncRunPhaseColor();
     if(cur)renderTimerFrame(cur,state.remMs,{forceText:true});
-    if(!VOICE_DISABLED)try{speechSynthesis.cancel();}catch(e){}
+    if(!VOICE_DISABLED)cancelSpeech();
     WakeLockManager.releaseWakeLock();
   }else if(!v&&state.paused){
     unlockAudio();
@@ -436,7 +489,10 @@ export async function startWorkout(){
   resetTimerSessionState();
   const unlockP=unlockAudio();
   triggerHaptic('medium');
-  if(!VOICE_DISABLED)try{speechSynthesis.getVoices();}catch(e){}
+  if(!VOICE_DISABLED){
+    try{speechSynthesis.getVoices();}catch(e){}
+    warmVoiceClips(state.cfg.voiceGender);
+  }
   const _ac2 = getAudioContext();
   if(!_ac2||_ac2.state!=='running'){
     await Promise.race([unlockP,new Promise(r=>setTimeout(r,120))]);

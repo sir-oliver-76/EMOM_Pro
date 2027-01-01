@@ -4,13 +4,13 @@
 import { state } from "../../core/state.js";
 import { $, esc, onc } from "../../core/utils.js";
 import {
-  EmomI18n, APP_VERSION, APP_DATE, APP_AUTHOR, IS_PRO_VERSION, VOICE_DISABLED,
+  EmomI18n, APP_VERSION, APP_DATE, APP_AUTHOR, IS_PRO_VERSION, VOICE_DISABLED, VOICE_MIGRATION_KEY,
   START_SND_KEY, FINAL_SND_KEY, TIMER_LAYOUT_KEY,
   save, t, tp, langDisplayName, soundNameLabel, soundSubLabel, fontLabel, swatchLabel
 } from "../../data/defaults.js";
 import { HapticEngine, triggerHaptic, supportsVibration } from "../../audio/haptics.js";
 import { START_SOUNDS, FINAL_SOUNDS, startSndId, finalSndId, clampSignalVol, clampCdLevel, preview, setMute } from "../../audio/audio-manager.js";
-import { vlist } from "../../audio/voice.js";
+import { vlist, cancelSpeech } from "../../audio/voice.js";
 import { WakeLockManager } from "../../platform/wake-lock.js";
 import { isAppStandalone, isIosDevice, triggerPwaInstall } from "../../platform/notifications.js";
 import { LAYOUTS, FONTS, ALL_FONTS, SW, THEMES, NUMS, RATES, PREPS, THEME_PRESETS, resolveThemeId, selectThemePreset, applyTheme } from "../theme.js";
@@ -214,8 +214,8 @@ export function renderSet(){
           ?tog('haptics',HapticEngine.isEnabled(),t('settings.haptics'))
           :tog('haptics',false,t('settings.haptics'),t('common.unsupported'),true))
         +`<span class="theme-sec-lbl">${esc(t('settings.secVoice'))}</span>`
-        +tog('voice',false,t('settings.voice'),t('settings.voicePaused'),VOICE_DISABLED,t('common.soon'))
-        +goRow('voice',t('settings.voicePick'),VOICE_DISABLED?t('common.disabled'):(vo?vlabel(vo):t('common.auto')),VOICE_DISABLED)
+        +tog('voice',!VOICE_DISABLED&&state.cfg.voice!==false,t('settings.voice'),VOICE_DISABLED?t('settings.voicePaused'):'',VOICE_DISABLED,VOICE_DISABLED?t('common.soon'):'')
+        +goRow('voice',t('settings.voicePick'),VOICE_DISABLED?t('common.disabled'):(EmomI18n.getLocale()==='de'?(state.cfg.voiceGender==='m'?t('settings.voiceMale'):t('settings.voiceFemale')):(vo?vlabel(vo):t('common.auto'))),VOICE_DISABLED)
         +goRow('rate',t('settings.rate'),VOICE_DISABLED?t('common.disabled'):t('rate.'+(state.cfg.rate<=.9?'slow':state.cfg.rate>=1.25?'fast':'normal')),VOICE_DISABLED);
     }else if(state.sp.tab==='design'){
       const curThemeObj=THEME_PRESETS[resolveThemeId(state.cfg.theme)]||THEME_PRESETS['obsidian-violet'];
@@ -252,6 +252,22 @@ export function renderSet(){
   else if(p==='icons')h+=iconMatrixHtml();
   else if(p==='sound')h+=soundPageHtml();
   else if(p==='voice'){
+    const isDeLoc=EmomI18n.getLocale()==='de';
+    if(isDeLoc){
+      const curG=state.cfg.voiceGender==='m'?'m':'w';
+      const studioRow=(g,name,sub)=>`<div class="snd-row ${curG===g?'on':''}">
+        <button type="button" class="snd-pick" data-vgender="${g}">
+          <span class="snd-dot" aria-hidden="true"></span>
+          <span class="snd-txt"><b>${esc(name)}</b><small>${esc(sub)}</small></span>
+        </button>
+        <button type="button" class="snd-test" data-vtest="${g}" aria-label="${esc(t('settings.testVoice',{name}))}">▶</button>
+      </div>`;
+      h+=`<div class="snd-sec">
+        <div class="snd-hd"><b>${esc(t('settings.voiceStudioTitle'))}</b><small>${esc(t('settings.voiceStudioSub'))}</small></div>
+        <div class="snd-list">${studioRow('w',t('settings.voiceFemale'),t('settings.voiceFemaleSub'))}${studioRow('m',t('settings.voiceMale'),t('settings.voiceMaleSub'))}</div>
+      </div>`;
+      h+=`<div class="snd-sec"><div class="snd-hd"><b>${esc(t('settings.voiceDeviceTitle'))}</b><small>${esc(t('settings.voiceDeviceSub'))}</small></div></div>`;
+    }
     const l=vlist();
     h+=li('data-vk=""',t('common.auto'),!l.some(o=>o.k===state.cfg.voiceName),NOTE)+l.map(o=>li(`data-vk="${esc(o.k)}"`,esc(vlabel(o)),o.k===state.cfg.voiceName,NOTE)).join('');
     h+='<div class="snote">'+esc(!window.speechSynthesis?t('settings.voiceNoneAvail'):!allVoices().length?t('settings.voiceLoading'):!l.length?t('settings.voiceNoLocale'):t('settings.voiceSafariHint'))+'</div>';
@@ -327,7 +343,14 @@ export function toggleSet(k){
     return;
   }
   triggerHaptic('medium');
-  state.cfg[k]=!state.cfg[k];save();renderSet();
+  state.cfg[k]=!state.cfg[k];
+  if(k==='voice'){
+    state.cfg.voiceTouched=true;
+    try{localStorage.setItem(VOICE_MIGRATION_KEY,'1');}catch(_){}
+    if(!state.cfg.voice)cancelSpeech();
+    setMute();
+  }
+  save();renderSet();
   if(k==='intro')return;
   if(k==='roundCountCue'&&state.cfg.beep&&state.cfg.roundCountCue){unlockAudio();playStartSound('work',startSndId(),true,{isInitial:true,isNewRound:true,round:2});}
   if(k==='beep'&&state.cfg.beep){unlockAudio();preview(startSndId());}

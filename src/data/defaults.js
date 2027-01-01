@@ -23,7 +23,8 @@ export const EmomI18n = (typeof window !== "undefined" && window.EmomI18n) || {
 export const APP_VERSION = "0.9.6";
 export const APP_DATE = "26.12.2026";
 export const APP_AUTHOR = "Oliver";
-export const VOICE_DISABLED = true;
+export const VOICE_DISABLED = false;
+export const VOICE_MIGRATION_KEY = "cal-v098-voice-default";
 export const IS_PRO_VERSION = true;
 
 export const MODES = { emom: "EMOM", tab: "Intervall", amrap: "AMRAP", rest: "Pause" };
@@ -54,7 +55,8 @@ export const KNOWN_APP_STORAGE_KEYS = Object.freeze([
   "emom-gamification-v1", "emom_haptics", "emom_start_sound", "emom_final_sound",
   "emom_timer_layout", "emom_last_backup_at", "emom_unsaved_backup_changes",
   "cal-v0113-ui", "cal-v092-emom", "cal-v094-phasesplit",
-  "cal-v095-pacingsector", "cal-v096-theme-default", "cal-v097-obsidian-theme"
+  "cal-v095-pacingsector", "cal-v096-theme-default", "cal-v097-obsidian-theme",
+  "cal-v098-voice-default"
 ]);
 
 export const EXT_TYPES = ["Joggen", "Wandern", "Rad", "Krafttraining", "Inliner", "Schwimmen", "Reiten", "Mobility", "Sonstiges"];
@@ -62,12 +64,12 @@ export const EXT_TYPES = ["Joggen", "Wandern", "Rad", "Krafttraining", "Inliner"
 export const DEF = () => ({
   font: "grotesk", vol: 1, signalVol: 1, tick: false, snd: "orig",
   startSnd: "classic", finalSnd: "tada_modern", layout: "ring",
-  voiceName: "", rate: 1.05, lang: "system",
+  voiceName: "", voiceGender: "w", rate: 1.05, lang: "system",
   phaseSplit: false, roundRestCue: true, roundCountCue: false, cdLevel: 0.6,
   theme: "obsidian-violet", acc: "", num: "bold", intro: true,
   showCues: true, showPacingSector: true, wakelock: true,
   pc: { work: "#22C55E", rest: "#F43F5E", prep: "#F59E0B" },
-  mode: "emom", prep: 10, voice: false, beep: true,
+  mode: "emom", prep: 10, voice: true, voiceTouched: false, beep: true,
   ex: ["Squats", "Liegestütze", "Klimmzüge", "Dips"],
   customEx: [],
   emom: { d: 3, iv: 40, re: 20, rs: 0 },
@@ -124,6 +126,17 @@ export function loadInitialCfg() {
         if (!s.theme || s.theme === "dark" || s.theme === "original-purple") { cfg.theme = "obsidian-violet"; upg = true; }
         try { localStorage.setItem("cal-v097-obsidian-theme", "1"); } catch (_) {}
       }
+      cfg.voiceGender = cfg.voiceGender === "m" ? "m" : "w";
+      cfg.voiceTouched = s.voiceTouched === true;
+      if (!localStorage.getItem(VOICE_MIGRATION_KEY)) {
+        if (s.voiceTouched !== true) {
+          cfg.voice = true;
+          upg = true;
+        }
+        try { localStorage.setItem(VOICE_MIGRATION_KEY, "1"); } catch (_) {}
+      } else {
+        cfg.voice = typeof s.voice === "boolean" ? s.voice : true;
+      }
       cfg.phaseSplit = typeof cfg.phaseSplit === "boolean" ? cfg.phaseSplit : false;
       if (upg) try { localStorage.setItem("cal-timer2", JSON.stringify(cfg)); } catch (_) {}
     } else {
@@ -134,6 +147,7 @@ export function loadInitialCfg() {
         localStorage.setItem("cal-v095-pacingsector", "1");
         localStorage.setItem("cal-v096-theme-default", "1");
         localStorage.setItem("cal-v097-obsidian-theme", "1");
+        localStorage.setItem(VOICE_MIGRATION_KEY, "1");
       } catch (_) {}
     }
   } catch (_) {}

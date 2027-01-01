@@ -3,7 +3,7 @@
  */
 import { state } from "../core/state.js";
 import { $, esc } from "../core/utils.js";
-import { START_SND_KEY, FINAL_SND_KEY, VOICE_DISABLED, save, t } from "../data/defaults.js";
+import { START_SND_KEY, FINAL_SND_KEY, VOICE_DISABLED, VOICE_MIGRATION_KEY, save, t } from "../data/defaults.js";
 import { VOICE_ICON } from "../ui/components/icons.js";
 import { cancelSpeech } from "./voice.js";
 import { toast } from "../ui/components/toast.js";
@@ -42,25 +42,78 @@ try{
   else localStorage.setItem(FINAL_SND_KEY,finalSndId());
 }catch(e){}
 export const sndId=(k=state.cfg.startSnd)=>startSndId(k);
-let master=null,rvb=null,noiseB=null,_audioPrimed=false;
+let master=null,toneDuck=null,voiceOut=null,comp=null,rvb=null,noiseB=null,_audioPrimed=false,_ducked=false;
 export const clampSignalVol=(v=state.cfg.signalVol)=>{
   const n=Number(v);
   if(!Number.isFinite(n))return 1;
   return Math.max(0.2,Math.min(1.5,Math.round(n*20)/20));
 };
 export const MASTER_GAIN_BOOST=1.65;
-export function out(){
-  if(!ac||ac.state==='closed')return null;
-  if(!master||master.context!==ac){
-    master=ac.createGain();rvb=null;noiseB=null;
+export const VOICE_GAIN_BOOST=1.05;
+function resetAudioGraph(){
+  master=null;toneDuck=null;voiceOut=null;comp=null;rvb=null;noiseB=null;_audioPrimed=false;
+}
+function ensureAudioGraph(){
+  if(!ac||ac.state==='closed')return false;
+  if(!comp||comp.context!==ac){
+    master=null;toneDuck=null;voiceOut=null;rvb=null;noiseB=null;
     try{
-      const cp=ac.createDynamicsCompressor();
-      cp.threshold.value=-8;cp.knee.value=12;cp.ratio.value=10;cp.attack.value=.002;cp.release.value=.14;
-      master.connect(cp);cp.connect(ac.destination);
+      comp=ac.createDynamicsCompressor();
+      comp.threshold.value=-8;comp.knee.value=12;comp.ratio.value=10;comp.attack.value=.002;comp.release.value=.14;
+      comp.connect(ac.destination);
     }catch(e){
-      try{master.connect(ac.destination);}catch(_){}
+      comp=null;
     }
   }
+  const dest=comp||ac.destination;
+  if(!toneDuck||toneDuck.context!==ac){
+    toneDuck=ac.createGain();
+    toneDuck.gain.value=_ducked?0.42:1;
+    toneDuck.connect(dest);
+  }
+  if(!master||master.context!==ac){
+    master=ac.createGain();rvb=null;noiseB=null;
+    master.connect(toneDuck);
+  }
+  if(!voiceOut||voiceOut.context!==ac){
+    voiceOut=ac.createGain();
+    voiceOut.connect(dest);
+  }
+  return true;
+}
+export function syncVoiceOutputGain(){
+  if(!ac||ac.state==='closed'||!voiceOut||voiceOut.context!==ac)return;
+  const rawVol=Number(state.cfg.vol);
+  const baseVol=(state.cfg.vol==null||state.cfg.vol===''||!Number.isFinite(rawVol))?1:Math.max(0,Math.min(1,rawVol));
+  const gain=baseVol*VOICE_GAIN_BOOST;
+  voiceOut.gain.value=gain;
+  try{
+    if(voiceOut.gain.cancelScheduledValues)voiceOut.gain.cancelScheduledValues(0);
+    if(voiceOut.gain.setValueAtTime)voiceOut.gain.setValueAtTime(gain,ac.currentTime);
+  }catch(_){}
+}
+export function getVoiceOutput(){
+  if(!ensureAudioGraph())return null;
+  syncVoiceOutputGain();
+  return voiceOut;
+}
+export function setVoiceDucking(active){
+  const next=Boolean(active);
+  _ducked=next;
+  if(!ac||ac.state==='closed'||!toneDuck||toneDuck.context!==ac)return;
+  const now=ac.currentTime;
+  const target=next?0.42:1;
+  const tc=next?0.025:0.12;
+  try{
+    if(toneDuck.gain.cancelScheduledValues)toneDuck.gain.cancelScheduledValues(now);
+    if(toneDuck.gain.setTargetAtTime)toneDuck.gain.setTargetAtTime(target,now,tc);
+    else toneDuck.gain.value=target;
+  }catch(_){
+    try{toneDuck.gain.value=target;}catch(__){}
+  }
+}
+export function out(){
+  if(!ensureAudioGraph())return null;
   const rawVol=Number(state.cfg.vol);
   const baseVol=(state.cfg.vol==null||state.cfg.vol===''||!Number.isFinite(rawVol))?1:Math.max(0,Math.min(1,rawVol));
   const sigVol=clampSignalVol(state.cfg.signalVol);
@@ -70,6 +123,7 @@ export function out(){
     if(master.gain.cancelScheduledValues)master.gain.cancelScheduledValues(0);
     if(master.gain.setValueAtTime)master.gain.setValueAtTime(gain,ac.currentTime);
   }catch(e){}
+  syncVoiceOutputGain();
   return master;
 }
 export function reverb(){
@@ -106,7 +160,7 @@ export function unlockAudio(){
     if(!AC)return Promise.resolve(false);
     if(!ac||ac.state==='closed'||ac.state==='interrupted'){
       if(ac&&ac.state==='interrupted'){try{ac.close().catch(()=>{});}catch(e){}}
-      master=null;rvb=null;noiseB=null;_audioPrimed=false;
+      resetAudioGraph();
       ac=new AC();
     }
     out();
@@ -136,7 +190,7 @@ export function runAudio(fn){
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC)return Promise.resolve(false);
     if(!ac||ac.state==='closed'){
-      master=null;rvb=null;noiseB=null;_audioPrimed=false;
+      resetAudioGraph();
       ac=new AC();
     }
   }catch(e){return Promise.resolve(false);}
@@ -422,6 +476,7 @@ export function playVolumeFeedback(){
 export function setVolumePct(pct,withFeedback){
   const clamped=Math.max(0,Math.min(100,Math.round(pct)));
   state.cfg.vol=clamped/100;
+  syncVoiceOutputGain();
   const sl=$('#svol'),vl=$('#svol-v');
   if(sl){
     if(Number(sl.value)!==clamped)sl.value=clamped;
@@ -468,6 +523,8 @@ export function bindAudioControls() {
     muteBtn.onclick = () => {
       if (VOICE_DISABLED) return;
       state.cfg.voice = !state.cfg.voice;
+      state.cfg.voiceTouched = true;
+      try { localStorage.setItem(VOICE_MIGRATION_KEY, '1'); } catch (_) {}
       setMute();
       if (!state.cfg.voice) cancelSpeech();
       save();

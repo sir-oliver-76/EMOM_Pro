@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.6-mod13';
+const CACHE_NAME = 'emom-pro-static-v0.9.6-mod14';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -75,7 +75,92 @@ const STATIC_ASSETS = [
   './assets/fonts/oswald-300.woff2',
   './assets/fonts/oswald-400.woff2',
   './assets/fonts/oswald-500.woff2',
-  './assets/fonts/oswald-700.woff2'
+  './assets/fonts/oswald-700.woff2',
+  './assets/voice/manifest.json',
+  './assets/voice/w/almostNext_1.mp3',
+  './assets/voice/w/almostNext_2.mp3',
+  './assets/voice/w/doneShort_1.mp3',
+  './assets/voice/w/done_1.mp3',
+  './assets/voice/w/done_2.mp3',
+  './assets/voice/w/done_3.mp3',
+  './assets/voice/w/firstEx_1.mp3',
+  './assets/voice/w/firstEx_2.mp3',
+  './assets/voice/w/go_1.mp3',
+  './assets/voice/w/go_2.mp3',
+  './assets/voice/w/go_3.mp3',
+  './assets/voice/w/halfway_1.mp3',
+  './assets/voice/w/halfway_2.mp3',
+  './assets/voice/w/last10_1.mp3',
+  './assets/voice/w/last10_2.mp3',
+  './assets/voice/w/last30_1.mp3',
+  './assets/voice/w/last30_2.mp3',
+  './assets/voice/w/last60_1.mp3',
+  './assets/voice/w/last60_2.mp3',
+  './assets/voice/w/lastEx_1.mp3',
+  './assets/voice/w/lastEx_2.mp3',
+  './assets/voice/w/lastEx_3.mp3',
+  './assets/voice/w/next_1.mp3',
+  './assets/voice/w/next_2.mp3',
+  './assets/voice/w/prep_1.mp3',
+  './assets/voice/w/prep_2.mp3',
+  './assets/voice/w/prep_3.mp3',
+  './assets/voice/w/r10_1.mp3',
+  './assets/voice/w/r1_1.mp3',
+  './assets/voice/w/r2_1.mp3',
+  './assets/voice/w/r3_1.mp3',
+  './assets/voice/w/r4_1.mp3',
+  './assets/voice/w/r5_1.mp3',
+  './assets/voice/w/r6_1.mp3',
+  './assets/voice/w/r7_1.mp3',
+  './assets/voice/w/r8_1.mp3',
+  './assets/voice/w/r9_1.mp3',
+  './assets/voice/w/rest_1.mp3',
+  './assets/voice/w/rest_2.mp3',
+  './assets/voice/w/rest_3.mp3',
+  './assets/voice/w/setRest_1.mp3',
+  './assets/voice/w/setRest_2.mp3',
+  './assets/voice/m/almostNext_1.mp3',
+  './assets/voice/m/almostNext_2.mp3',
+  './assets/voice/m/doneShort_1.mp3',
+  './assets/voice/m/done_1.mp3',
+  './assets/voice/m/done_2.mp3',
+  './assets/voice/m/done_3.mp3',
+  './assets/voice/m/firstEx_1.mp3',
+  './assets/voice/m/firstEx_2.mp3',
+  './assets/voice/m/go_1.mp3',
+  './assets/voice/m/go_2.mp3',
+  './assets/voice/m/go_3.mp3',
+  './assets/voice/m/halfway_1.mp3',
+  './assets/voice/m/halfway_2.mp3',
+  './assets/voice/m/last10_1.mp3',
+  './assets/voice/m/last10_2.mp3',
+  './assets/voice/m/last30_1.mp3',
+  './assets/voice/m/last30_2.mp3',
+  './assets/voice/m/last60_1.mp3',
+  './assets/voice/m/last60_2.mp3',
+  './assets/voice/m/lastEx_1.mp3',
+  './assets/voice/m/lastEx_2.mp3',
+  './assets/voice/m/lastEx_3.mp3',
+  './assets/voice/m/next_1.mp3',
+  './assets/voice/m/next_2.mp3',
+  './assets/voice/m/prep_1.mp3',
+  './assets/voice/m/prep_2.mp3',
+  './assets/voice/m/prep_3.mp3',
+  './assets/voice/m/r10_1.mp3',
+  './assets/voice/m/r1_1.mp3',
+  './assets/voice/m/r2_1.mp3',
+  './assets/voice/m/r3_1.mp3',
+  './assets/voice/m/r4_1.mp3',
+  './assets/voice/m/r5_1.mp3',
+  './assets/voice/m/r6_1.mp3',
+  './assets/voice/m/r7_1.mp3',
+  './assets/voice/m/r8_1.mp3',
+  './assets/voice/m/r9_1.mp3',
+  './assets/voice/m/rest_1.mp3',
+  './assets/voice/m/rest_2.mp3',
+  './assets/voice/m/rest_3.mp3',
+  './assets/voice/m/setRest_1.mp3',
+  './assets/voice/m/setRest_2.mp3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -153,11 +238,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => {
       const netFetch = fetch(req).then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && res.status !== 206) {
           const ct = (res.headers.get('content-type') || '').toLowerCase();
           const canCacheAsset = isAssetPath && (
             ct.startsWith('image/') ||
             ct.startsWith('font/') ||
+            ct.startsWith('audio/') ||
+            ct.startsWith('application/json') ||
             ct === 'application/font-woff2' ||
             (isStaticListed && !ct.startsWith('text/html'))
           );

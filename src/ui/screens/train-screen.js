@@ -24,7 +24,7 @@ import { showView } from "../../app/navigation.js";
 import { applyTheme } from "../theme.js";
 import { applyLanguageChange } from "../../app/app.js";
 import { startSndId, finalSndId, clampSignalVol, clampCdLevel, playStartSound, playFinalSound, setVolumePct, setCdLevelPct, setSignalVolPct } from "../../audio/audio-manager.js";
-import { loadVoices } from "../../audio/voice.js";
+import { loadVoices, previewVoiceClip } from "../../audio/voice.js";
 import { getTrainingDurationSec } from "../../timer/timer-display.js";
 import { getCheckBadgeHtml } from "../components/icons.js";
 import { toggleSet } from "./settings-screen.js";
@@ -373,7 +373,9 @@ document.addEventListener('click',e=>{
     applyTheme();renderSet();save();toast(t('settings.designResetToast'));
   }
   else if(d.lang){triggerHaptic('medium');applyLanguageChange(d.lang);}
-  else if(d.vk!==undefined){if(VOICE_DISABLED)return;triggerHaptic('medium');state.cfg.voiceName=d.vk;save();renderSet();say(t('voice.preview'),true);}
+  else if(d.vgender!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');state.cfg.voiceGender=d.vgender==='m'?'m':'w';save();renderSet();previewVoiceClip(state.cfg.voiceGender);}
+  else if(d.vtest!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');previewVoiceClip(d.vtest);}
+  else if(d.vk!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');state.cfg.voiceName=d.vk;save();renderSet();say(t('voice.preview'),true);}
   else if(d.pr!==undefined){triggerHaptic('medium');state.cfg.prep=+d.pr;save();renderSet();}
   else if(d.fn){triggerHaptic('medium');state.cfg.font=d.fn;applyTheme();save();renderSet();}
   else if(d.wl!==undefined){triggerHaptic('medium');loadW(d.wl,false);}
