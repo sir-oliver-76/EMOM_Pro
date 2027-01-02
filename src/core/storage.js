@@ -153,6 +153,7 @@ export function sanitizeCfgBackup(raw){
     mode:rawMode&&Object.prototype.hasOwnProperty.call(MODES,rawMode)?rawMode:def.mode,
     prep:Math.round(clamp(s.prep,def.prep,0,60)),
     voice:VOICE_DISABLED?false:(typeof s.voice==='boolean'?s.voice:def.voice),
+    voiceDucking:typeof s.voiceDucking==='boolean'?s.voiceDucking:def.voiceDucking,
     beep:typeof s.beep==='boolean'?s.beep:def.beep,
     ex:Array.isArray(s.ex)?s.ex.map(x=>String(x||'').trim()).filter(Boolean):def.ex,
     customEx:Array.isArray(s.customEx)?s.customEx.map(x=>String(x||'').trim()).filter(Boolean):[],
@@ -195,6 +196,7 @@ export function extractAudioBackup(cleanCfg){
     phaseSplit:Boolean(c.phaseSplit),
     roundRestCue:Boolean(c.roundRestCue),
     roundCountCue:Boolean(c.roundCountCue),
+    voiceDucking:Boolean(c.voiceDucking),
     cdLevel:c.cdLevel,
     cdLevelPct:cdPct,
     sliders:{svol:volPct,ssigvol:sigPct,scdlvl:cdPct}
@@ -218,6 +220,7 @@ export function mergeAudioOverlay(base,audioObj){
   if(typeof audioObj.phaseSplit==='boolean')merged.phaseSplit=audioObj.phaseSplit;
   if(typeof audioObj.roundRestCue==='boolean')merged.roundRestCue=audioObj.roundRestCue;
   if(typeof audioObj.roundCountCue==='boolean')merged.roundCountCue=audioObj.roundCountCue;
+  if(typeof audioObj.voiceDucking==='boolean')merged.voiceDucking=audioObj.voiceDucking;
   if(typeof audioObj.audioPunch==='boolean')merged.audioPunch=audioObj.audioPunch;
   const sSnd=audioObj.startSound||audioObj.startSnd;
   if(typeof sSnd==='string'&&START_SOUNDS.some(t=>t[0]===sSnd))merged.startSnd=sSnd;
@@ -643,7 +646,7 @@ export function applyBackupPayload(parsed){
         const baseForSettings=rawCfgFromSnapshot?mergedCfg:Object.assign(mergedCfg,obj.settings,{pc:Object.assign({},mergedCfg.pc,obj.settings.pc)});
         if(!rawCfgFromSnapshot){mergedCfg=baseForSettings;designApplied=true;audioApplied=true;}
         else{
-          for(const k of ['signalVol','phaseSplit','roundRestCue','roundCountCue','cdLevel','audioPunch','showCues','showPacingSector','wakelock','layout','font','num','theme','acc','intro','mode','prep','lang']){
+          for(const k of ['signalVol','phaseSplit','roundRestCue','roundCountCue','cdLevel','voiceDucking','audioPunch','showCues','showPacingSector','wakelock','layout','font','num','theme','acc','intro','mode','prep','lang']){
             if((rawCfgFromSnapshot[k]===undefined||mergedCfg[k]===undefined)&&obj.settings[k]!==undefined)mergedCfg[k]=obj.settings[k];
           }
         }
@@ -653,7 +656,7 @@ export function applyBackupPayload(parsed){
           mergedCfg=mergeAudioOverlay(mergedCfg,obj.audio);
         }else{
           const overlaid=mergeAudioOverlay(mergedCfg,obj.audio);
-          for(const k of ['beep','tick','vol','signalVol','startSnd','finalSnd','phaseSplit','roundRestCue','roundCountCue','cdLevel','audioPunch']){
+          for(const k of ['beep','tick','vol','signalVol','startSnd','finalSnd','phaseSplit','roundRestCue','roundCountCue','cdLevel','voiceDucking','audioPunch']){
             if(mergedCfg[k]===undefined&&overlaid[k]!==undefined)mergedCfg[k]=overlaid[k];
           }
         }

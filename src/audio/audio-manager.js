@@ -10,6 +10,7 @@ import { toast } from "../ui/components/toast.js";
 import { applyTheme } from "../ui/theme.js";
 import { triggerHaptic } from "./haptics.js";
 import { onc } from "../core/utils.js";
+import { ensureAmbientAudioSession, setExternalAudioDucking } from "../platform/capacitor.js";
 
 const getCfg = () => state.cfg;
 
@@ -50,6 +51,8 @@ export const clampSignalVol=(v=state.cfg.signalVol)=>{
 };
 export const MASTER_GAIN_BOOST=1.65;
 export const VOICE_GAIN_BOOST=1.05;
+export const VOICE_DUCK_GAIN=0.48;
+export const isVoiceDuckingEnabled=()=>state.cfg?.voiceDucking!==false;
 function resetAudioGraph(){
   master=null;toneDuck=null;voiceOut=null;comp=null;rvb=null;noiseB=null;_audioPrimed=false;
 }
@@ -68,7 +71,7 @@ function ensureAudioGraph(){
   const dest=comp||ac.destination;
   if(!toneDuck||toneDuck.context!==ac){
     toneDuck=ac.createGain();
-    toneDuck.gain.value=_ducked?0.42:1;
+    toneDuck.gain.value=(_ducked&&isVoiceDuckingEnabled())?VOICE_DUCK_GAIN:1;
     toneDuck.connect(dest);
   }
   if(!master||master.context!==ac){
@@ -98,12 +101,14 @@ export function getVoiceOutput(){
   return voiceOut;
 }
 export function setVoiceDucking(active){
-  const next=Boolean(active);
+  const next=Boolean(active)&&isVoiceDuckingEnabled();
+  if(_ducked===next)return;
   _ducked=next;
+  setExternalAudioDucking(next,{level:VOICE_DUCK_GAIN});
   if(!ac||ac.state==='closed'||!toneDuck||toneDuck.context!==ac)return;
   const now=ac.currentTime;
-  const target=next?0.42:1;
-  const tc=next?0.025:0.12;
+  const target=next?VOICE_DUCK_GAIN:1;
+  const tc=next?0.045:0.18;
   try{
     if(toneDuck.gain.cancelScheduledValues)toneDuck.gain.cancelScheduledValues(now);
     if(toneDuck.gain.setTargetAtTime)toneDuck.gain.setTargetAtTime(target,now,tc);
@@ -155,6 +160,7 @@ export function primeSilentAudioBuffer(ctx){
 }
 
 export function unlockAudio(){
+  ensureAmbientAudioSession();
   try{
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC)return Promise.resolve(false);

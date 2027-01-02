@@ -686,6 +686,8 @@
     "tick": "Ticking sound",
     "haptics": "Haptic feedback",
     "voice": "Voice assistant",
+    "voiceDucking": "Audio ducking",
+    "voiceDuckingSub": "Gently lower tones & audio during cues",
     "voicePaused": "Paused",
     "voicePick": "Voice",
     "rate": "Speech rate",

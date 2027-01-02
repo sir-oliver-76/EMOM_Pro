@@ -9,7 +9,7 @@ import {
   save, t, tp, langDisplayName, soundNameLabel, soundSubLabel, fontLabel, swatchLabel
 } from "../../data/defaults.js";
 import { HapticEngine, triggerHaptic, supportsVibration } from "../../audio/haptics.js";
-import { START_SOUNDS, FINAL_SOUNDS, startSndId, finalSndId, clampSignalVol, clampCdLevel, preview, setMute } from "../../audio/audio-manager.js";
+import { START_SOUNDS, FINAL_SOUNDS, startSndId, finalSndId, clampSignalVol, clampCdLevel, preview, setMute, setVoiceDucking } from "../../audio/audio-manager.js";
 import { vlist, cancelSpeech } from "../../audio/voice.js";
 import { WakeLockManager } from "../../platform/wake-lock.js";
 import { isAppStandalone, isIosDevice, triggerPwaInstall } from "../../platform/notifications.js";
@@ -215,6 +215,7 @@ export function renderSet(){
           :tog('haptics',false,t('settings.haptics'),t('common.unsupported'),true))
         +`<span class="theme-sec-lbl">${esc(t('settings.secVoice'))}</span>`
         +tog('voice',!VOICE_DISABLED&&state.cfg.voice!==false,t('settings.voice'),VOICE_DISABLED?t('settings.voicePaused'):'',VOICE_DISABLED,VOICE_DISABLED?t('common.soon'):'')
+        +tog('voiceDucking',!VOICE_DISABLED&&state.cfg.voiceDucking!==false,t('settings.voiceDucking'),t('settings.voiceDuckingSub'),VOICE_DISABLED)
         +goRow('voice',t('settings.voicePick'),VOICE_DISABLED?t('common.disabled'):(EmomI18n.getLocale()==='de'?(state.cfg.voiceGender==='w'?t('settings.voiceFemale'):t('settings.voiceMale')):(vo?vlabel(vo):t('common.auto'))),VOICE_DISABLED)
         +goRow('rate',t('settings.rate'),VOICE_DISABLED?t('common.disabled'):t('rate.'+(state.cfg.rate<=.9?'slow':state.cfg.rate>=1.25?'fast':'normal')),VOICE_DISABLED);
     }else if(state.sp.tab==='design'){
@@ -308,7 +309,7 @@ export function renderSet(){
 export function openSettings(){showView('set');}
 export function closeSettings(){showView('train');}
 export function toggleSet(k){
-  if(VOICE_DISABLED&&k==='voice')return;
+  if(VOICE_DISABLED&&(k==='voice'||k==='voiceDucking'))return;
   if(k==='haptics'){
     if(!supportsVibration())return;
     HapticEngine.setEnabled(!HapticEngine.isEnabled());
@@ -340,6 +341,13 @@ export function toggleSet(k){
     state.cfg[k]=k==='phaseSplit'?(state.cfg.phaseSplit===true?false:true):(state.cfg.roundRestCue===false?true:false);
     save();renderSet();
     if(state.cfg.beep&&state.cfg[k])playStartSound(k==='roundRestCue'?'roundRest':'work',startSndId(),true,{isInitial:true});
+    return;
+  }
+  if(k==='voiceDucking'){
+    triggerHaptic('medium');
+    state.cfg.voiceDucking=state.cfg.voiceDucking===false;
+    if(!state.cfg.voiceDucking)setVoiceDucking(false);
+    save();renderSet();
     return;
   }
   triggerHaptic('medium');

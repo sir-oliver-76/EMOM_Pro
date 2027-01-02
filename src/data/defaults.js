@@ -70,7 +70,7 @@ export const DEF = () => ({
   theme: "obsidian-violet", acc: "", num: "bold", intro: true,
   showCues: true, showPacingSector: true, wakelock: true,
   pc: { work: "#22C55E", rest: "#F43F5E", prep: "#F59E0B" },
-  mode: "emom", prep: 10, voice: true, voiceTouched: false, beep: true,
+  mode: "emom", prep: 10, voice: true, voiceTouched: false, voiceDucking: true, beep: true,
   ex: ["Squats", "Liegestütze", "Klimmzüge", "Dips"],
   customEx: [],
   emom: { d: 3, iv: 40, re: 20, rs: 0 },
@@ -149,6 +149,7 @@ export function loadInitialCfg() {
       } else {
         cfg.voice = typeof s.voice === "boolean" ? s.voice : true;
       }
+      cfg.voiceDucking = s.voiceDucking !== false;
       cfg.phaseSplit = typeof cfg.phaseSplit === "boolean" ? cfg.phaseSplit : false;
       if (upg) try { localStorage.setItem("cal-timer2", JSON.stringify(cfg)); } catch (_) {}
     } else {

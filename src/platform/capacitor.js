@@ -84,6 +84,58 @@ export async function stopSpeechNative() {
   }
 }
 
+let _lastExternalDuckState = null;
+
+export function ensureAmbientAudioSession() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession && 'type' in navigator.audioSession) {
+      if (navigator.audioSession.type !== 'ambient') {
+        navigator.audioSession.type = 'ambient';
+      }
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+export async function setExternalAudioDucking(active, options = {}) {
+  const wantDuck = Boolean(active);
+  const level = Number.isFinite(Number(options?.level))
+    ? Math.max(0.2, Math.min(0.9, Number(options.level)))
+    : 0.48;
+  if (_lastExternalDuckState === wantDuck) return 'unchanged';
+  _lastExternalDuckState = wantDuck;
+
+  if (isNativePlatform()) {
+    const duckPlugin = getPlugin('AudioDucking') || getPlugin('AudioSession');
+    if (duckPlugin) {
+      try {
+        if (wantDuck && typeof duckPlugin.duck === 'function') {
+          await duckPlugin.duck({ level });
+          return 'native';
+        }
+        if (!wantDuck && typeof duckPlugin.unduck === 'function') {
+          await duckPlugin.unduck();
+          return 'native';
+        }
+        if (typeof duckPlugin.setDucking === 'function') {
+          await duckPlugin.setDucking({ active: wantDuck, level });
+          return 'native';
+        }
+      } catch (_) {}
+    }
+  }
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession && 'type' in navigator.audioSession) {
+      navigator.audioSession.type = wantDuck ? 'transient' : 'ambient';
+      return 'web-audiosession';
+    }
+  } catch (_) {}
+
+  return 'none';
+}
+
 export const CapacitorBridge = Object.freeze({
   getCapacitor,
   isNativePlatform,
@@ -93,7 +145,9 @@ export const CapacitorBridge = Object.freeze({
   hapticImpact,
   hapticNotification,
   speakNative,
-  stopSpeechNative
+  stopSpeechNative,
+  ensureAmbientAudioSession,
+  setExternalAudioDucking
 });
 
 export default CapacitorBridge;
