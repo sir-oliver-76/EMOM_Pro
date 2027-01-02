@@ -147,11 +147,12 @@ export function statBuckets(period,now){
   const isDe=EmomI18n.getLocale()==='de';
   if(period==='year'||period==='all'){
     const out=[];
-    for(let i=11;i>=0;i--){
+    const startOffset=period==='year'?2:11;
+    for(let i=startOffset;i>=0;i--){
       const dt=new Date(y,m-i,1);
       const ty=dt.getFullYear(),tm=dt.getMonth();
       out.push({
-        label:sMonths[tm]||'',
+        label:(period==='year'?fMonths[tm]:sMonths[tm])||'',
         fullLabel:`${fMonths[tm]||''} '${String(ty).slice(-2)}`,
         sec:0,
         match:d=>d.getFullYear()===ty&&d.getMonth()===tm
@@ -189,7 +190,7 @@ export function statBuckets(period,now){
 export function statInPeriod(d,period,now){
   if(period==='all')return true;
   if(period==='year'){
-    const start=new Date(now.getFullYear(),now.getMonth()-11,1);
+    const start=new Date(now.getFullYear(),now.getMonth()-2,1);
     return d>=start;
   }
   if(period==='month')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();

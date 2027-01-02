@@ -59,7 +59,7 @@ export const KNOWN_APP_STORAGE_KEYS = Object.freeze([
   "cal-v098-voice-default"
 ]);
 
-export const EXT_TYPES = ["Joggen", "Wandern", "Rad", "Krafttraining", "Inliner", "Schwimmen", "Reiten", "Mobility", "Sonstiges"];
+export const EXT_TYPES = ["Joggen", "Wandern", "Rad", "Krafttraining", "Klettern", "Bouldern", "Inliner", "Schwimmen", "Reiten", "Mobility", "Sonstiges"];
 
 export const DEF = () => ({
   font: "grotesk", vol: 1, signalVol: 1, tick: false, snd: "orig",

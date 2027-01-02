@@ -315,7 +315,7 @@
     "timeSuffix": " Uhr"
   },
   "stats": {
-    "last12m": "Letzte 12 Monate",
+    "last12m": "Letzte 3 Monate",
     "allEx": "Alle Übungen",
     "sessions": "Einheiten",
     "sets": "Sets",
@@ -323,7 +323,7 @@
     "periodAria": "Zeitraum",
     "exFilterAria": "Übungsfilter",
     "allChip": "Alle",
-    "periodYear": "12M",
+    "periodYear": "3M",
     "periodMonth": "Monat",
     "periodWeek": "Woche",
     "periodAll": "Gesamt",
@@ -407,6 +407,8 @@
       "Wandern": "Wandern",
       "Rad": "Rad",
       "Krafttraining": "Krafttraining",
+      "Klettern": "Klettern",
+      "Bouldern": "Bouldern",
       "Inliner": "Inliner",
       "Schwimmen": "Schwimmen",
       "Reiten": "Reiten",
