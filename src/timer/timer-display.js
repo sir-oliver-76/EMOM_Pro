@@ -353,6 +353,7 @@ const RING_TIME_WIDTH_RATIO={
   eclipse:0.74
 };
 let _timeFitKey='';
+let _timeFitRaf=0;
 let _timeFitBound=false;
 function ensureTimeFitListeners(){
   if(_timeFitBound||typeof window==='undefined')return;
@@ -384,11 +385,20 @@ export function fitTimeDisplay(force=false){
   const maxW=Math.max(60,twW*ratio);
   const key=`${lay}|${state.cfg.font||''}|${state.cfg.num||''}|${txt.length}|${Math.round(maxW)}`;
   if(!force&&key===_timeFitKey){
-    // Guard against proportional fonts where e.g. 0:48 is slightly wider than 0:11.
-    const rng=document.createRange();
-    rng.selectNodeContents(el);
-    const curW=rng.getBoundingClientRect().width;
-    if(curW<=maxW+0.5)return;
+    // Guard against proportional fonts post-frame so countdown ticks never stall on sync layout.
+    if(!_timeFitRaf&&typeof requestAnimationFrame==='function'){
+      _timeFitRaf=requestAnimationFrame(()=>{
+        _timeFitRaf=0;
+        const curEl=$('#time');
+        if(!curEl||!curEl.textContent)return;
+        try{
+          const rng=document.createRange();
+          rng.selectNodeContents(curEl);
+          if(rng.getBoundingClientRect().width>maxW+0.5)fitTimeDisplay(true);
+        }catch(_){}
+      });
+    }
+    return;
   }
   el.style.fontSize='';
   const basePx=parseFloat(getComputedStyle(el).fontSize)||48;
@@ -396,7 +406,7 @@ export function fitTimeDisplay(force=false){
   rng.selectNodeContents(el);
   const rawW=rng.getBoundingClientRect().width;
   if(rawW>maxW&&maxW>0){
-    let sz=Math.max(18,Math.floor(basePx*(maxW/rawW)*0.96*10)/10);
+    let sz=Math.max(18,Math.floor(basePx*(maxW/rawW)*0.94*10)/10);
     el.style.fontSize=sz+'px';
     let guard=0;
     while(guard<8){
@@ -427,29 +437,42 @@ export function updateTimeDisplay(text){
   }
 }
 export function setRingProgress(fracRemaining,totalFracRemaining){
-  const rf=$('#rf'),rfCarb=$('#rf-carbon'),rp=$('#rp'),rt=$('#rp-tick'),pbf=$('#pbar-fill');
+  const lay=state.cfg.layout||'ring';
   const rem=Math.max(0,Math.min(1,Number.isFinite(fracRemaining)?fracRemaining:0));
   const emptyVis=rem<=0.0005?'hidden':'';
-  const ringOff=(289.03*(1-rem)).toFixed(3);
-  if(rf){rf.style.strokeDashoffset=ringOff;rf.style.visibility=emptyVis;}
-  if(rfCarb){rfCarb.style.strokeDashoffset=ringOff;rfCarb.style.visibility=emptyVis;}
-  if(pbf){pbf.style.width=(rem*100).toFixed(3)+'%';pbf.style.visibility=emptyVis;}
-  if(state.cfg.layout==='eclipse'){
+  if(lay==='eclipse'){
     const offset=(EC_PROG_CIRC*(1-rem)).toFixed(3);
     const ecP=$('#ec-prog'),ecG=$('#ec-prog-glow'),ecC=$('#ec-prog-core');
     if(ecP){ecP.style.strokeDashoffset=offset;ecP.style.visibility=emptyVis;}
     if(ecG){ecG.style.strokeDashoffset=offset;ecG.style.visibility=emptyVis;}
     if(ecC){ecC.style.strokeDashoffset=offset;ecC.style.visibility=emptyVis;}
+    return;
   }
-  if(state.cfg.layout==='warp'){
+  if(lay==='warp'){
     const wOff=(WP_PROG_CIRC*(1-rem)).toFixed(3);
     const wpP=$('#wp-prog'),wpG=$('#wp-prog-glow'),wpC=$('#wp-prog-core');
     if(wpP){wpP.style.strokeDashoffset=wOff;wpP.style.visibility=emptyVis;}
     if(wpG){wpG.style.strokeDashoffset=wOff;wpG.style.visibility=emptyVis;}
     if(wpC){wpC.style.strokeDashoffset=wOff;wpC.style.visibility=emptyVis;}
+    return;
+  }
+  if(lay==='bar'||lay==='oled'){
+    const pbf=$('#pbar-fill');
+    if(pbf){pbf.style.width=(rem*100).toFixed(3)+'%';pbf.style.visibility=emptyVis;}
+    return;
+  }
+  if(lay==='minimal'||lay==='classic')return;
+
+  const rf=$('#rf');
+  const ringOff=(289.03*(1-rem)).toFixed(3);
+  if(rf){rf.style.strokeDashoffset=ringOff;rf.style.visibility=emptyVis;}
+  if(lay==='carbonring'){
+    const rfCarb=$('#rf-carbon');
+    if(rfCarb){rfCarb.style.strokeDashoffset=ringOff;rfCarb.style.visibility=emptyVis;}
   }
   const showPacing=state.cfg.showPacingSector!==false&&rem>0.001;
   const sr=44.0;
+  const rp=$('#rp'),rt=$('#rp-tick');
   if(rp){
     if(!showPacing){
       rp.setAttribute('d','');

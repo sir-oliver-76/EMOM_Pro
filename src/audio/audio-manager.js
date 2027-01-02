@@ -185,7 +185,24 @@ export function unlockAudio(){
   }
 }
 
-export function runAudio(fn){
+const futureAudioNodes=new Set();
+export function cancelScheduledAudio(){
+  if(!ac||!futureAudioNodes.size){
+    futureAudioNodes.clear();
+    return;
+  }
+  const now=ac.currentTime;
+  for(const entry of futureAudioNodes){
+    if(entry.startAc>now-0.005){
+      try{if(entry.gain&&entry.gain.gain){entry.gain.gain.cancelScheduledValues(0);entry.gain.gain.setValueAtTime(0.0001,now);}}catch(_){}
+      try{if(entry.node&&typeof entry.node.stop==='function')entry.node.stop(now);}catch(_){}
+      try{if(entry.node&&typeof entry.node.disconnect==='function')entry.node.disconnect();}catch(_){}
+    }
+  }
+  futureAudioNodes.clear();
+}
+
+export function runAudio(fn,whenPerfMs){
   try{
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC)return Promise.resolve(false);
@@ -199,7 +216,28 @@ export function runAudio(fn){
     if(!ac||ac.state==='closed')return false;
     const o=out();
     if(!o)return false;
-    const t=ac.currentTime;
+    let offsetSec=0;
+    if(Number.isFinite(whenPerfMs)){
+      const rawDeltaSec=(whenPerfMs-performance.now())/1000;
+      if(rawDeltaSec>0){
+        const hwLat=Number(ac.outputLatency)||Number(ac.baseLatency)||0;
+        const latComp=Math.max(0,Math.min(0.055,hwLat-0.008));
+        offsetSec=Math.max(0,rawDeltaSec-latComp);
+      }
+    }
+    const t=ac.currentTime+offsetSec;
+    const trackFuture=(node,gain,startAc)=>{
+      if(offsetSec<=0.002||!node)return;
+      const entry={node,gain,startAc};
+      futureAudioNodes.add(entry);
+      try{
+        const prevOnEnded=node.onended;
+        node.onended=()=>{
+          futureAudioNodes.delete(entry);
+          if(typeof prevOnEnded==='function')prevOnEnded();
+        };
+      }catch(_){}
+    };
     const chain=(n,fl)=>{for(const flt of (fl||[])){const b=ac.createBiquadFilter();b.type=flt[0];b.frequency.value=flt[1];if(flt[2])b.Q.value=flt[2];n.connect(b);n=b;}return n;};
     const V=q=>{try{
       const a=t+(q.dl||0),s=ac.createOscillator(),g=ac.createGain(),v=Math.max(.0002,q.vol||.3),at=Math.max(.005,q.atk||.007),rl=Math.max(.015,q.rel||.045);
@@ -214,6 +252,7 @@ export function runAudio(fn){
         lg.gain.value=q.lfo[1];
         l.connect(lg);lg.connect(s.frequency);
         l.start(a);l.stop(a+q.dur+.05);
+        trackFuture(l,lg,a);
       }
       const n=chain(s,q.fl);
       g.gain.setValueAtTime(.0001,a);
@@ -225,6 +264,7 @@ export function runAudio(fn){
       }
       n.connect(g);g.connect(o);
       if(q.wet){const w=ac.createGain();w.gain.value=q.wet;g.connect(w);w.connect(reverb());}
+      trackFuture(s,g,a);
       s.start(a);s.stop(a+q.dur+.05);
     }catch(e){}};
     const N=q=>{try{
@@ -237,6 +277,7 @@ export function runAudio(fn){
       else{g.gain.setValueAtTime(v,a+Math.max(at+.004,q.dur-rl));g.gain.linearRampToValueAtTime(.0001,a+q.dur);}
       n.connect(g);g.connect(o);
       if(q.wet){const w=ac.createGain();w.gain.value=q.wet;g.connect(w);w.connect(reverb());}
+      trackFuture(s,g,a);
       s.start(a);s.stop(a+q.dur+.05);
     }catch(e){}};
     fn(V,N);
@@ -372,12 +413,13 @@ export function playStartSound(kind='work',style,force,opts){
         break;
       }
     }
-  });
+  },o.whenPerf);
 }
 
-export function playFinalSound(style,force){
+export function playFinalSound(style,force,opts){
   if(!state.cfg.beep&&!force)return Promise.resolve(false);
   const st=finalSndId(style||state.cfg.finalSnd);
+  const whenPerf=opts&&typeof opts==='object'?opts.whenPerf:undefined;
   return runAudio((V,N)=>{
     switch(st){
       case 'tada_chord':{
@@ -436,16 +478,16 @@ export function playFinalSound(style,force){
         break;
       }
     }
-  });
+  },whenPerf);
 }
 
-export function beep(f=880,d=.15,style,force){
+export function beep(f=880,d=.15,style,force,whenPerf){
   if(!state.cfg.beep&&!force)return;
   if(style==='tick'){
-    runAudio(V=>{V({type:'square',fr:f,dur:.032,vol:.08,atk:.005,rel:.015,fl:[['lowpass',2400]]});});
+    runAudio(V=>{V({type:'square',fr:f,dur:.032,vol:.08,atk:.005,rel:.015,fl:[['lowpass',2400]]});},whenPerf);
     return;
   }
-  playStartSound(d>=.25?'work':'countdown',style,force);
+  playStartSound(d>=.25?'work':'countdown',style,force,{whenPerf});
 }
 
 

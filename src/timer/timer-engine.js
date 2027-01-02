@@ -16,7 +16,8 @@ import {
 } from "./timer-display.js";
 import {
   unlockAudio, playStartSound, playFinalSound, playStartPhaseTone,
-  playPhaseTone, playCompleteTone, setMute, beep, clampCdLevel
+  playPhaseTone, playCompleteTone, setMute, beep, clampCdLevel,
+  cancelScheduledAudio
 } from "../audio/audio-manager.js";
 import { speakCue, cancelSpeech, warmVoiceClips } from "../audio/voice.js";
 import { triggerHaptic } from "../audio/haptics.js";
@@ -42,12 +43,36 @@ import { VOICE_DISABLED } from "../data/defaults.js";
 
 import { getAudioContext } from "../audio/audio-manager.js";
 
+const AUDIO_LOOKAHEAD_MS = 140;
 let workoutRunId = 0;
 let _lastAudioKeepAliveAt = 0;
+let _lastSuspendResumeAt = 0;
 let finishCuePlayedForRun = -1;
 let rafId = null;
 let lastDisplayedFrac = 0;
 let sweepAnim = null;
+let phaseEndTimer = null;
+let scheduledAudioSecs = new Set();
+let preSchedEndForIdx = -1;
+let preSchedStartForIdx = -1;
+
+function clearPhaseEndTimer(){
+  if(phaseEndTimer!==null){
+    clearTimeout(phaseEndTimer);
+    phaseEndTimer=null;
+  }
+}
+
+function phaseToneParams(i){
+  const p=state.ph[i];
+  if(!p)return {phaseKind:'work',isInitial:false,isNewRound:false,round:1};
+  const isInitial=(i===0&&p.t!=='prep')||(i===1&&state.ph[0]&&state.ph[0].t==='prep');
+  const isRoundRest=p.t==='rest'&&p.label==='SATZPAUSE';
+  const phaseKind=isRoundRest?'roundRest':(p.t==='rest'?'rest':'work');
+  const isNewRound=p.t==='work'&&p.j===1&&(p.n||1)>1&&(p.r||1)>=1;
+  const round=p.r||1;
+  return {phaseKind,isInitial,isNewRound,round};
+}
 
 function prefersReducedMotion(){
   try{
@@ -150,6 +175,11 @@ function renderTimerFrame(p,rawRemMs,{forceText=false,nowPerf=performance.now()}
 export function resetTimerSessionState(){
   stopVisualLoop();
   clearSweep();
+  clearPhaseEndTimer();
+  scheduledAudioSecs.clear();
+  preSchedEndForIdx=-1;
+  preSchedStartForIdx=-1;
+  cancelScheduledAudio();
   lastDisplayedFrac=0;
   clearInterval(state.iv);state.iv=null;state.timerRunning=false;
   if(typeof state.stArm!=='undefined'&&state.stArm){clearTimeout(state.stArm);state.stArm=null;}
@@ -189,13 +219,17 @@ export function flushPhaseTiming(completedNaturally){
   state.workoutTiming.unpausedSinceWall=null;
 }
 
-export function startPhase(i){
+export function startPhase(i,opts){
+  clearPhaseEndTimer();
+  scheduledAudioSecs.clear();
+  preSchedEndForIdx=-1;
   state.idx=i;const p=state.ph[i];
   const nowPerf=performance.now();
+  const anchorPerf=(opts&&Number.isFinite(opts.anchorPerf))?opts.anchorPerf:nowPerf;
   const phaseMs=Math.max(0,(Number(p&&p.d)||0)*1000);
   renderTelemetryTicks(p.d);
   [...$('#bar').children].forEach((u,k)=>{u.firstChild.style.width=k<i?'100%':'0';});
-  state.end=nowPerf+phaseMs;state.remMs=phaseMs;state.lastSec=null;
+  state.end=anchorPerf+phaseMs;state.remMs=Math.max(0,state.end-nowPerf);state.lastSec=null;
   if(state.workoutTiming){
     state.workoutTiming.phaseAccumulatedMs=0;
     if(p.t!=='prep'&&!state.paused){
@@ -211,7 +245,7 @@ export function startPhase(i){
   runEl.classList.toggle('is-paused',state.paused);
   syncRunPhaseColor();
   beginTachoSweep(lastDisplayedFrac,1,phaseMs,nowPerf);
-  renderTimerFrame(p,phaseMs,{forceText:true,nowPerf});
+  renderTimerFrame(p,state.remMs,{forceText:true,nowPerf});
   $('#lab').textContent=phaseLabel(p.label);
   syncRunModeLabel(p);
   syncRunQuickAudio();
@@ -285,43 +319,95 @@ export function startPhase(i){
       segments.push({key:'go',fallback:t('voice.go'),fallbackFull:t('voice.go')});
     }
   }
-  const isInitialStart=(i===0&&p.t!=='prep')||(i===1&&state.ph[0]&&state.ph[0].t==='prep');
-  const isRoundRest=p.t==='rest'&&p.label==='SATZPAUSE';
-  const phaseKind=isRoundRest?'roundRest':(p.t==='rest'?'rest':'work');
-  const isNewRound=p.t==='work'&&p.j===1&&(p.n||1)>1&&(p.r||1)>=1;
-  const roundNum=p.r||1;
-  if(isInitialStart){
+  const {phaseKind,isInitial,isNewRound,round}=phaseToneParams(i);
+  const alreadyPreScheduled=preSchedStartForIdx===i;
+  preSchedStartForIdx=-1;
+  if(isInitial){
     state.justStartedInitial=true;
-    playStartPhaseTone(phaseKind,{isInitial:true,isNewRound,round:roundNum});
+    if(!alreadyPreScheduled)playStartPhaseTone(phaseKind,{isInitial:true,isNewRound,round});
   }else if(p.t!=='prep'){
     state.justStartedInitial=false;
-    playStartPhaseTone(phaseKind,{isInitial:false,isNewRound,round:roundNum});
+    if(!alreadyPreScheduled)playStartPhaseTone(phaseKind,{isInitial:false,isNewRound,round});
   }else{
     state.justStartedInitial=false;
   }
   if(!VOICE_DISABLED)speakCue(segments,fallbackFull);
 }
+
+function scheduleUpcomingAudio(p,rem,nowPerf){
+  if(!p||rem<=0)return;
+  const durSec=Math.max(0,Math.round(Number(p.d)||0));
+  const maxS=Math.min(durSec,Math.floor((rem+25)/1000));
+  const minS=Math.max(1,Math.ceil((rem-AUDIO_LOOKAHEAD_MS)/1000));
+  for(let s=maxS;s>=minS;s--){
+    if(scheduledAudioSecs.has(s))continue;
+    if(s===durSec&&p.t!=='prep')continue;
+    const targetPerf=state.end-s*1000;
+    const delta=targetPerf-nowPerf;
+    if(delta>AUDIO_LOOKAHEAD_MS||delta<-120)continue;
+    const whenPerf=delta>0?targetPerf:undefined;
+    if(s<=3){
+      scheduledAudioSecs.add(s);
+      playStartPhaseTone('countdown',{sec:s,whenPerf});
+    }else if(state.cfg.tick&&p.t!=='prep'&&s<durSec){
+      scheduledAudioSecs.add(s);
+      beep(1500,.03,'tick',false,whenPerf);
+    }
+  }
+  if(rem<=AUDIO_LOOKAHEAD_MS&&preSchedEndForIdx!==state.idx){
+    preSchedEndForIdx=state.idx;
+    if(state.idx+1<state.ph.length){
+      const nextIdx=state.idx+1;
+      const {phaseKind,isInitial,isNewRound,round}=phaseToneParams(nextIdx);
+      preSchedStartForIdx=nextIdx;
+      playStartPhaseTone(phaseKind,{isInitial,isNewRound,round,whenPerf:state.end});
+    }else if(state.cfg.beep&&finishCuePlayedForRun!==workoutRunId){
+      finishCuePlayedForRun=workoutRunId;
+      playFinalSound(undefined,false,{whenPerf:state.end});
+    }
+  }
+  if(rem<=220&&phaseEndTimer===null){
+    const myRun=workoutRunId,myIdx=state.idx;
+    phaseEndTimer=setTimeout(()=>{
+      phaseEndTimer=null;
+      if(!state.paused&&!state.finished&&workoutRunId===myRun&&state.idx===myIdx)tick();
+    },Math.max(1,Math.ceil(rem)));
+  }
+}
+
 export function tick(){
   if(state.paused||state.finished)return;
   const nowPerf=performance.now();
   const _ac = getAudioContext();
-  if(state.cfg.beep&&_ac&&(nowPerf-_lastAudioKeepAliveAt>=15000)){
-    _lastAudioKeepAliveAt=nowPerf;
-    if(_ac.state==='suspended'){try{_ac.resume().catch(()=>{});}catch(e){}}
-    else if(_ac.state==='running')primeSilentAudioBuffer(_ac);
+  if(state.cfg.beep&&_ac){
+    if(_ac.state==='suspended'&&nowPerf-_lastSuspendResumeAt>=1000){
+      _lastSuspendResumeAt=nowPerf;
+      try{_ac.resume().catch(()=>{});}catch(e){}
+    }else if(_ac.state==='running'&&nowPerf-_lastAudioKeepAliveAt>=15000){
+      _lastAudioKeepAliveAt=nowPerf;
+      primeSilentAudioBuffer(_ac);
+    }
   }
   const p=state.ph[state.idx];
   if(!p)return;
   const rem=state.end-nowPerf;
   if(rem<=0){next();return;}
+  scheduleUpcomingAudio(p,rem,nowPerf);
   const {sec}=renderTimerFrame(p,rem,{nowPerf});
   if(sec===state.lastSec)return;
   const firstTick=state.lastSec===null;
   const skipFirst=firstTick&&(state.justStartedInitial||p.t!=='prep');
   if(firstTick)state.justStartedInitial=false;
   state.lastSec=sec;
-  if(sec<=3&&!skipFirst)playStartPhaseTone('countdown',{sec});
-  else if(state.cfg.tick&&p.t!=='prep'&&!firstTick&&!skipFirst)beep(1500,.03,'tick');
+  if(!scheduledAudioSecs.has(sec)){
+    if(sec<=3&&!skipFirst){
+      scheduledAudioSecs.add(sec);
+      playStartPhaseTone('countdown',{sec});
+    }else if(state.cfg.tick&&p.t!=='prep'&&!firstTick&&!skipFirst){
+      scheduledAudioSecs.add(sec);
+      beep(1500,.03,'tick');
+    }
+  }
   if(sec===10&&p.d>=20&&p.t!=='prep'){
     const k10=p.t==='rest'?'almostNext':'last10';
     const fb10=t('voice.'+k10);
@@ -342,19 +428,38 @@ export function tick(){
 }
 export function next(wasSkipped){
   if(state.finished)return;
+  clearPhaseEndTimer();
+  const prevEnd=state.end;
   const cur=state.ph[state.idx];
   flushPhaseTiming(!wasSkipped);
+  if(wasSkipped){
+    cancelScheduledAudio();
+    if(preSchedEndForIdx===state.idx&&state.idx+1>=state.ph.length){
+      finishCuePlayedForRun=-1;
+    }
+    preSchedEndForIdx=-1;
+    preSchedStartForIdx=-1;
+  }
   if(wasSkipped&&state.workoutTiming&&cur&&cur.t!=='prep'){
     state.workoutTiming.skipCount+=1;
     const phaseCapMs=Math.max(0,(Number(cur.d)||0)*1000);
     state.workoutTiming.skippedSec+=Math.max(0,(phaseCapMs-(state.workoutTiming.phaseAccumulatedMs||0))/1000);
   }
-  if(state.idx+1<state.ph.length)startPhase(state.idx+1);
-  else finish();
+  if(state.idx+1<state.ph.length){
+    let anchorPerf;
+    if(!wasSkipped&&prevEnd>0){
+      const drift=performance.now()-prevEnd;
+      if(drift>=0&&drift<250)anchorPerf=prevEnd;
+    }
+    startPhase(state.idx+1,{anchorPerf});
+  }else{
+    finish();
+  }
 }
 export async function finish(){
   if(state.finished)return;
   const myRun=workoutRunId;
+  clearPhaseEndTimer();
   stopVisualLoop();
   clearSweep();
   lastDisplayedFrac=0;
@@ -462,10 +567,19 @@ export function setPause(v){
   const cur=state.ph[state.idx];
   if(v&&!state.paused){
     flushPhaseTiming(false);
+    clearPhaseEndTimer();
+    cancelScheduledAudio();
     stopVisualLoop();
     clearSweep();
     state.paused=true;
     state.remMs=cur?clampRemMs(cur,state.end-performance.now()):Math.max(0,state.end-performance.now());
+    for(const s of [...scheduledAudioSecs]){
+      if(state.remMs>s*1000-20)scheduledAudioSecs.delete(s);
+    }
+    if(state.remMs>5){
+      preSchedEndForIdx=-1;
+      preSchedStartForIdx=-1;
+    }
     $('#pause').textContent=t('timer.resume');
     const runEl=$('#run');if(runEl)runEl.classList.add('is-paused');
     syncRunPhaseColor();
@@ -539,7 +653,7 @@ export async function startWorkout(){
   document.documentElement.classList.add('run-open');
   state.timerRunning=true;
   startPhase(0);
-  state.iv=setInterval(tick,100);
+  state.iv=setInterval(tick,50);
   tick();
   startVisualLoop();
   WakeLockManager.acquireWakeLock();
