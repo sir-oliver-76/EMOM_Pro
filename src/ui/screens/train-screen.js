@@ -30,7 +30,7 @@ import { getCheckBadgeHtml } from "../components/icons.js";
 import { toggleSet } from "./settings-screen.js";
 import { getPresetAccentHex, selectThemePreset } from "../theme.js";
 import { setEx, saveAndSetEx, delCustomEx } from "../../workouts/custom-exercises.js";
-import { VOICE_DISABLED, START_SND_KEY, FINAL_SND_KEY, TIMER_LAYOUT_KEY } from "../../data/defaults.js";
+import { VOICE_DISABLED, VOICE_GENDER_MIGRATION_KEY, START_SND_KEY, FINAL_SND_KEY, TIMER_LAYOUT_KEY } from "../../data/defaults.js";
 
 export function render(){
   $('#tabs').innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" class="${k===state.cfg.mode?'on':''}">${esc(modeLabel(k))}</button>`).join('');
@@ -373,7 +373,7 @@ document.addEventListener('click',e=>{
     applyTheme();renderSet();save();toast(t('settings.designResetToast'));
   }
   else if(d.lang){triggerHaptic('medium');applyLanguageChange(d.lang);}
-  else if(d.vgender!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');state.cfg.voiceGender=d.vgender==='m'?'m':'w';save();renderSet();previewVoiceClip(state.cfg.voiceGender);}
+  else if(d.vgender!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');state.cfg.voiceGender=d.vgender==='w'?'w':'m';state.cfg.voiceGenderTouched=true;try{localStorage.setItem(VOICE_GENDER_MIGRATION_KEY,'1');}catch(_){}save();renderSet();previewVoiceClip(state.cfg.voiceGender);}
   else if(d.vtest!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');previewVoiceClip(d.vtest);}
   else if(d.vk!==undefined){if(VOICE_DISABLED)return;unlockAudio();triggerHaptic('medium');state.cfg.voiceName=d.vk;save();renderSet();say(t('voice.preview'),true);}
   else if(d.pr!==undefined){triggerHaptic('medium');state.cfg.prep=+d.pr;save();renderSet();}

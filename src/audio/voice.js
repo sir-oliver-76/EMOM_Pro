@@ -1,10 +1,12 @@
 /**
- * Voice assistant: pre-recorded German studio clips with random non-repeating
- * selection, sequential composite announcements, Web Audio ducking, and
- * automatic device TTS fallback (English, rounds > 10, exercise names, errors).
+ * Voice assistant: pre-recorded German studio clips (phrases + exercise names)
+ * with random non-repeating selection, sequential composite announcements,
+ * Web Audio ducking, and instant device TTS fallback (English, custom/missing
+ * exercise clips, rounds > 10, playback errors).
  */
 import { state } from '../core/state.js';
 import { EmomI18n, VOICE_DISABLED, t } from '../data/defaults.js';
+import { findEx } from '../data/exercises.js';
 import { isNativePlatform, speakNative, stopSpeechNative } from '../platform/capacitor.js';
 import {
   getAudioContext,
@@ -19,6 +21,7 @@ let manifestCache = null;
 let manifestPromise = null;
 const bufferCache = new Map();
 const bufferInFlight = new Map();
+const missingUrlCache = new Set();
 const lastClipByKey = new Map();
 
 let speechGen = 0;
@@ -43,10 +46,25 @@ export const allVoices = () => {
   }
 };
 
-export const normalizeVoiceGender = (g) => (g === 'm' ? 'm' : 'w');
+export const normalizeVoiceGender = (g) => (g === 'w' ? 'w' : 'm');
 
 export function buildVoiceClipUrl(gender, filename) {
   return `./assets/voice/${normalizeVoiceGender(gender)}/${filename}`;
+}
+
+export function splitExerciseParts(rawEx) {
+  const s = String(rawEx || '').trim();
+  if (!s) return [];
+  if (findEx(s)) return [s];
+  if (s.includes('·')) {
+    return s.split(/\s*·\s*/).map((p) => p.trim()).filter(Boolean);
+  }
+  return [s];
+}
+
+export function resolveExerciseClipFilename(exName) {
+  const ex = findEx(exName);
+  return ex && ex.id ? `ex_${ex.id}.mp3` : null;
 }
 
 export function pickClipFilename(manifest, key, gender) {
@@ -148,6 +166,7 @@ function getBaseVolume() {
 }
 
 async function fetchAndDecodeBuffer(url, ac) {
+  if (!url || missingUrlCache.has(url)) return null;
   const hit = bufferCache.get(url);
   if (hit) return hit;
   if (typeof fetch !== 'function' || !ac || typeof ac.decodeAudioData !== 'function') return null;
@@ -156,13 +175,23 @@ async function fetchAndDecodeBuffer(url, ac) {
   if (!pending) {
     pending = fetch(url)
       .then((res) => {
-        if (!res.ok) throw new Error('Audio HTTP ' + res.status);
+        const ct = (res.headers && res.headers.get && res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok || ct.startsWith('text/html')) {
+          missingUrlCache.add(url);
+          return null;
+        }
         return res.arrayBuffer();
       })
-      .then((arrBuf) => ac.decodeAudioData(arrBuf))
+      .then((arrBuf) => {
+        if (!arrBuf) return null;
+        return ac.decodeAudioData(arrBuf).catch(() => {
+          missingUrlCache.add(url);
+          return null;
+        });
+      })
       .then((decoded) => {
         if (decoded) bufferCache.set(url, decoded);
-        return decoded;
+        return decoded || null;
       })
       .catch(() => null)
       .finally(() => {
@@ -174,7 +203,7 @@ async function fetchAndDecodeBuffer(url, ac) {
 }
 
 async function playAudioElementFallback(url, gen) {
-  if (typeof Audio === 'undefined' || gen !== speechGen) return 'failed';
+  if (typeof Audio === 'undefined' || gen !== speechGen || missingUrlCache.has(url)) return 'failed';
   return new Promise((resolve) => {
     let settled = false;
     let timer = null;
@@ -188,6 +217,7 @@ async function playAudioElementFallback(url, gen) {
       if (timer) clearTimeout(timer);
       el.onended = null;
       el.onerror = null;
+      if (status === 'failed') missingUrlCache.add(url);
       if (activeStepCleanup === stopCurrent) activeStepCleanup = null;
       resolve(status);
     };
@@ -219,7 +249,9 @@ async function playAudioElementFallback(url, gen) {
 }
 
 async function playClipUrl(url, gen) {
-  if (!url || gen !== speechGen) return gen !== speechGen ? 'cancelled' : 'failed';
+  if (!url || missingUrlCache.has(url) || gen !== speechGen) {
+    return gen !== speechGen ? 'cancelled' : 'failed';
+  }
 
   let ac = getAudioContext();
   if (!ac || ac.state !== 'running') {
@@ -229,53 +261,52 @@ async function playClipUrl(url, gen) {
   }
 
   if (ac && ac.state === 'running') {
-    let buf = await fetchAndDecodeBuffer(url, ac);
+    const buf = await fetchAndDecodeBuffer(url, ac);
     if (gen !== speechGen) return 'cancelled';
+    if (!buf) return 'failed';
 
-    if (buf) {
-      const voiceGain = getVoiceOutput();
-      if (voiceGain && ac.state === 'running') {
-        const res = await new Promise((resolve) => {
-          let settled = false;
-          let timer = null;
-          let src = null;
+    const voiceGain = getVoiceOutput();
+    if (voiceGain && ac.state === 'running') {
+      const res = await new Promise((resolve) => {
+        let settled = false;
+        let timer = null;
+        let src = null;
 
-          const finish = (status) => {
-            if (settled) return;
-            settled = true;
-            if (timer) clearTimeout(timer);
-            if (src) {
-              src.onended = null;
-              try { src.disconnect(); } catch (_) {}
-            }
-            if (activeStepCleanup === stopCurrent) activeStepCleanup = null;
-            resolve(status);
-          };
-
-          const stopCurrent = () => {
-            if (src) {
-              try { src.stop(0); } catch (_) {}
-            }
-            finish('cancelled');
-          };
-
-          try {
-            src = ac.createBufferSource();
-            src.buffer = buf;
-            src.connect(voiceGain);
-            activeStepCleanup = stopCurrent;
-            src.onended = () => finish('played');
-            const safetyMs = Math.max(800, Math.ceil((buf.duration || 3) * 1000) + 450);
-            timer = setTimeout(() => finish('played'), safetyMs);
-            setVoiceDucking(true);
-            src.start(0);
-          } catch (_) {
-            bufferCache.delete(url);
-            finish('failed');
+        const finish = (status) => {
+          if (settled) return;
+          settled = true;
+          if (timer) clearTimeout(timer);
+          if (src) {
+            src.onended = null;
+            try { src.disconnect(); } catch (_) {}
           }
-        });
-        if (res === 'played' || res === 'cancelled') return res;
-      }
+          if (activeStepCleanup === stopCurrent) activeStepCleanup = null;
+          resolve(status);
+        };
+
+        const stopCurrent = () => {
+          if (src) {
+            try { src.stop(0); } catch (_) {}
+          }
+          finish('cancelled');
+        };
+
+        try {
+          src = ac.createBufferSource();
+          src.buffer = buf;
+          src.connect(voiceGain);
+          activeStepCleanup = stopCurrent;
+          src.onended = () => finish('played');
+          const safetyMs = Math.max(800, Math.ceil((buf.duration || 3) * 1000) + 450);
+          timer = setTimeout(() => finish('played'), safetyMs);
+          setVoiceDucking(true);
+          src.start(0);
+        } catch (_) {
+          bufferCache.delete(url);
+          finish('failed');
+        }
+      });
+      if (res === 'played' || res === 'cancelled') return res;
     }
   }
 
@@ -284,7 +315,7 @@ async function playClipUrl(url, gen) {
 }
 
 async function playDeviceSpeech(text, gen) {
-  const cleanText = String(text || '').trim();
+  const cleanText = String(text || '').replace(/\s*·\s*/g, ', ').trim();
   if (!cleanText || gen !== speechGen) return gen !== speechGen ? 'cancelled' : 'played';
 
   const cfg = state.cfg;
@@ -364,6 +395,41 @@ async function playDeviceSpeech(text, gen) {
   });
 }
 
+async function playExerciseText(rawEx, gender, gen) {
+  const parts = splitExerciseParts(rawEx);
+  for (const part of parts) {
+    if (gen !== speechGen) return 'cancelled';
+    const exFile = resolveExerciseClipFilename(part);
+    if (exFile) {
+      const url = buildVoiceClipUrl(gender, exFile);
+      if (!missingUrlCache.has(url)) {
+        const res = await playClipUrl(url, gen);
+        if (res === 'cancelled' || gen !== speechGen) return 'cancelled';
+        if (res === 'played') continue;
+      }
+    }
+    const ttsRes = await playDeviceSpeech(part, gen);
+    if (ttsRes === 'cancelled' || gen !== speechGen) return 'cancelled';
+  }
+  return 'played';
+}
+
+function prefetchExerciseClips(segments, gender) {
+  const ac = getAudioContext();
+  if (!ac || ac.state !== 'running') return;
+  for (const seg of segments) {
+    if (!seg || !seg.exText) continue;
+    for (const part of splitExerciseParts(seg.exText)) {
+      const exFile = resolveExerciseClipFilename(part);
+      if (!exFile) continue;
+      const url = buildVoiceClipUrl(gender, exFile);
+      if (!missingUrlCache.has(url) && !bufferCache.has(url)) {
+        fetchAndDecodeBuffer(url, ac).catch(() => null);
+      }
+    }
+  }
+}
+
 async function runCueQueue(segments, fallbackFull, gen) {
   try {
     const isGerman = EmomI18n.getLocale() === 'de';
@@ -373,6 +439,7 @@ async function runCueQueue(segments, fallbackFull, gen) {
     }
 
     const gender = normalizeVoiceGender(state.cfg?.voiceGender);
+    prefetchExerciseClips(segments, gender);
     const manifest = await ensureVoiceManifest();
     if (gen !== speechGen) return;
 
@@ -388,16 +455,19 @@ async function runCueQueue(segments, fallbackFull, gen) {
           if (status === 'cancelled' || gen !== speechGen) return;
           if (status === 'played') {
             if (seg.exText) {
-              const exRes = await playDeviceSpeech(seg.exText, gen);
+              const exRes = await playExerciseText(seg.exText, gender, gen);
               if (exRes === 'cancelled' || gen !== speechGen) return;
             }
             continue;
           }
         }
-        // Missing manifest entry or missing/unloadable file -> fallback to device voice
+        // Missing phrase clip -> fallback via device voice (full phrase incl. exercise name)
         const fbText = seg.fallbackFull || seg.fallback || seg.exText || '';
         const fbRes = await playDeviceSpeech(fbText, gen);
         if (fbRes === 'cancelled' || gen !== speechGen) return;
+      } else if (seg.exText) {
+        const exRes = await playExerciseText(seg.exText, gender, gen);
+        if (exRes === 'cancelled' || gen !== speechGen) return;
       } else if (seg.text) {
         const txtRes = await playDeviceSpeech(seg.text, gen);
         if (txtRes === 'cancelled' || gen !== speechGen) return;
@@ -468,15 +538,24 @@ export function previewVoiceClip(gender) {
   })();
 }
 
-export function warmVoiceClips(gender) {
+export function warmVoiceClips(gender, exerciseList = []) {
   if (VOICE_DISABLED) return;
   ensureVoiceManifest().then((m) => {
     if (!m || EmomI18n.getLocale() !== 'de') return;
     const ac = getAudioContext();
     if (!ac || ac.state !== 'running') return;
     const g = normalizeVoiceGender(gender || state.cfg?.voiceGender);
-    ['go_1.mp3', 'prep_1.mp3'].forEach((file) => {
-      fetchAndDecodeBuffer(buildVoiceClipUrl(g, file), ac).catch(() => {});
+    const urls = new Set(['go_1.mp3', 'prep_1.mp3'].map((f) => buildVoiceClipUrl(g, f)));
+    for (const rawEx of (Array.isArray(exerciseList) ? exerciseList : [])) {
+      for (const part of splitExerciseParts(rawEx)) {
+        const exFile = resolveExerciseClipFilename(part);
+        if (exFile) urls.add(buildVoiceClipUrl(g, exFile));
+      }
+    }
+    urls.forEach((url) => {
+      if (!missingUrlCache.has(url) && !bufferCache.has(url)) {
+        fetchAndDecodeBuffer(url, ac).catch(() => null);
+      }
     });
   }).catch(() => {});
 }

@@ -241,40 +241,46 @@ export function startPhase(i){
   const segments=[];
   let fallbackFull='';
   if(p.t==='prep'){
-    const nxSpoken=cleanSpokenEx(p.nx);
+    const nxRaw=String(p.nx||'').trim();
+    const nxSpoken=cleanSpokenEx(nxRaw);
     fallbackFull=t('voice.prep')+(nxSpoken?' '+t('voice.firstEx',{ex:nxSpoken}):'');
     segments.push({key:'prep',fallback:t('voice.prep'),fallbackFull:t('voice.prep')});
-    if(nxSpoken){
-      segments.push({key:'firstEx',exText:nxSpoken,fallbackFull:t('voice.firstEx',{ex:nxSpoken})});
+    if(nxRaw){
+      segments.push({key:'firstEx',exText:nxRaw,fallbackFull:t('voice.firstEx',{ex:nxSpoken})});
     }
   }else if(p.t==='rest'){
     const isSet=p.label==='SATZPAUSE';
     const restKey=isSet?'setRest':'rest';
     const restFb=isSet?t('voice.setRest'):t('voice.rest');
-    const nxSpoken=cleanSpokenEx(p.nx);
+    const nxRaw=String(p.nx||'').trim();
+    const nxSpoken=cleanSpokenEx(nxRaw);
     fallbackFull=restFb+(nxSpoken?'. '+t('voice.next',{ex:nxSpoken}):'');
     segments.push({key:restKey,fallback:restFb,fallbackFull:restFb});
-    if(nxSpoken){
-      segments.push({key:'next',exText:nxSpoken,fallbackFull:t('voice.next',{ex:nxSpoken})});
+    if(nxRaw){
+      segments.push({key:'next',exText:nxRaw,fallbackFull:t('voice.next',{ex:nxSpoken})});
     }
   }else if(state.cfg.mode==='amrap'){
-    const exSpoken=cleanSpokenEx(p.ex);
+    const exRaw=String(p.ex||'').trim();
+    const exSpoken=cleanSpokenEx(exRaw);
     fallbackFull=t('voice.amrapGo',{ex:exSpoken});
-    segments.push({key:'go',exText:exSpoken,fallbackFull});
+    segments.push({key:'go',exText:exRaw,fallbackFull});
   }else{
-    const exSpoken=cleanSpokenEx(p.ex);
+    const exRaw=String(p.ex||'').trim();
+    const exSpoken=cleanSpokenEx(exRaw);
     const roundStr=p.last?t('voice.lastEx'):(p.j===1&&p.n>1?t('voice.roundN',{r:p.r}):'');
     fallbackFull=(roundStr+exSpoken)||t('voice.go');
     if(p.last){
-      segments.push({key:'lastEx',exText:exSpoken,fallbackFull});
+      segments.push({key:'lastEx',exText:exRaw,fallbackFull});
     }else if(p.j===1&&p.n>1){
       if(p.r>=1&&p.r<=10){
-        segments.push({key:'r'+p.r,exText:exSpoken,fallbackFull});
+        segments.push({key:'r'+p.r,exText:exRaw,fallbackFull});
       }else{
-        segments.push({text:fallbackFull});
+        const rTxt=t('voice.roundN',{r:p.r}).trim();
+        if(rTxt)segments.push({text:rTxt});
+        if(exRaw)segments.push({exText:exRaw});
       }
-    }else if(exSpoken){
-      segments.push({text:exSpoken});
+    }else if(exRaw){
+      segments.push({exText:exRaw});
     }else{
       segments.push({key:'go',fallback:t('voice.go'),fallbackFull:t('voice.go')});
     }
@@ -491,7 +497,7 @@ export async function startWorkout(){
   triggerHaptic('medium');
   if(!VOICE_DISABLED){
     try{speechSynthesis.getVoices();}catch(e){}
-    warmVoiceClips(state.cfg.voiceGender);
+    warmVoiceClips(state.cfg.voiceGender,names());
   }
   const _ac2 = getAudioContext();
   if(!_ac2||_ac2.state!=='running'){

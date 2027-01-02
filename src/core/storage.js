@@ -4,7 +4,7 @@
  */
 import { state } from "./state.js";
 import { $, esc, toLocalDayKey, dayKey } from "./utils.js";
-import { EmomI18n, DEF, MODES, START_SND_KEY, FINAL_SND_KEY, TIMER_LAYOUT_KEY, PRESETS_KEY, HISTORY_KEY, EXT_ACT_KEY, ACH_UNLOCKED_KEY, VOICE_DISABLED, VOICE_MIGRATION_KEY, BACKUP_SCHEMA_VERSION, KNOWN_APP_STORAGE_KEYS, REMOVED_TIMER_LAYOUT_IDS, normalizeTimerLayoutId, BACKUP_LAST_AT_KEY, BACKUP_CHANGES_KEY, BACKUP_REMINDER_DAYS, BACKUP_REMINDER_MIN_CHANGES, save, t, tp, langDisplayName, modeLabel } from "../data/defaults.js";
+import { EmomI18n, DEF, MODES, START_SND_KEY, FINAL_SND_KEY, TIMER_LAYOUT_KEY, PRESETS_KEY, HISTORY_KEY, EXT_ACT_KEY, ACH_UNLOCKED_KEY, VOICE_DISABLED, VOICE_MIGRATION_KEY, VOICE_GENDER_MIGRATION_KEY, BACKUP_SCHEMA_VERSION, KNOWN_APP_STORAGE_KEYS, REMOVED_TIMER_LAYOUT_IDS, normalizeTimerLayoutId, BACKUP_LAST_AT_KEY, BACKUP_CHANGES_KEY, BACKUP_REMINDER_DAYS, BACKUP_REMINDER_MIN_CHANGES, save, t, tp, langDisplayName, modeLabel } from "../data/defaults.js";
 import { HapticEngine } from "../audio/haptics.js";
 import { START_SOUNDS, FINAL_SOUNDS, clampSignalVol, clampCdLevel } from "../audio/audio-manager.js";
 import { GamificationEngine } from "../gamification/challenges.js";
@@ -134,7 +134,8 @@ export function sanitizeCfgBackup(raw){
     cdLevel:clampStep(s.cdLevel,def.cdLevel,0.4,0.8,20),
     layout:normalizeTimerLayoutId(s.layout,def.layout),
     voiceName:typeof s.voiceName==='string'?s.voiceName:'',
-    voiceGender:s.voiceGender==='m'?'m':'w',
+    voiceGender:s.voiceGender==='w'?'w':'m',
+    voiceGenderTouched:s.voiceGenderTouched===true,
     voiceTouched:s.voiceTouched===true,
     rate:clamp(s.rate,def.rate,0.5,2.0),
     theme:VALID_THEMES.includes(rawTh)?rawTh:def.theme,
@@ -694,6 +695,7 @@ export function applyBackupPayload(parsed){
         localStorage.setItem('cal-v096-theme-default','1');
         localStorage.setItem('cal-v097-obsidian-theme','1');
         localStorage.setItem(VOICE_MIGRATION_KEY,'1');
+        localStorage.setItem(VOICE_GENDER_MIGRATION_KEY,'1');
         localStorage.setItem(PRESETS_KEY,'1');
       }catch(err){}
 

@@ -25,6 +25,7 @@ export const APP_DATE = "26.12.2026";
 export const APP_AUTHOR = "Oliver";
 export const VOICE_DISABLED = false;
 export const VOICE_MIGRATION_KEY = "cal-v098-voice-default";
+export const VOICE_GENDER_MIGRATION_KEY = "cal-v099-voice-gender-default";
 export const IS_PRO_VERSION = true;
 
 export const MODES = { emom: "EMOM", tab: "Intervall", amrap: "AMRAP", rest: "Pause" };
@@ -56,7 +57,7 @@ export const KNOWN_APP_STORAGE_KEYS = Object.freeze([
   "emom_timer_layout", "emom_last_backup_at", "emom_unsaved_backup_changes",
   "cal-v0113-ui", "cal-v092-emom", "cal-v094-phasesplit",
   "cal-v095-pacingsector", "cal-v096-theme-default", "cal-v097-obsidian-theme",
-  "cal-v098-voice-default"
+  "cal-v098-voice-default", "cal-v099-voice-gender-default"
 ]);
 
 export const EXT_TYPES = ["Joggen", "Wandern", "Rad", "Krafttraining", "Klettern", "Bouldern", "Inliner", "Schwimmen", "Reiten", "Mobility", "Sonstiges"];
@@ -64,7 +65,7 @@ export const EXT_TYPES = ["Joggen", "Wandern", "Rad", "Krafttraining", "Klettern
 export const DEF = () => ({
   font: "grotesk", vol: 1, signalVol: 1, tick: false, snd: "orig",
   startSnd: "classic", finalSnd: "tada_modern", layout: "ring",
-  voiceName: "", voiceGender: "w", rate: 1.05, lang: "system",
+  voiceName: "", voiceGender: "m", voiceGenderTouched: false, rate: 1.05, lang: "system",
   phaseSplit: false, roundRestCue: true, roundCountCue: false, cdLevel: 0.6,
   theme: "obsidian-violet", acc: "", num: "bold", intro: true,
   showCues: true, showPacingSector: true, wakelock: true,
@@ -126,7 +127,18 @@ export function loadInitialCfg() {
         if (!s.theme || s.theme === "dark" || s.theme === "original-purple") { cfg.theme = "obsidian-violet"; upg = true; }
         try { localStorage.setItem("cal-v097-obsidian-theme", "1"); } catch (_) {}
       }
-      cfg.voiceGender = cfg.voiceGender === "m" ? "m" : "w";
+      cfg.voiceGenderTouched = s.voiceGenderTouched === true;
+      if (!localStorage.getItem(VOICE_GENDER_MIGRATION_KEY)) {
+        if (s.voiceGenderTouched !== true) {
+          cfg.voiceGender = "m";
+          upg = true;
+        } else {
+          cfg.voiceGender = cfg.voiceGender === "w" ? "w" : "m";
+        }
+        try { localStorage.setItem(VOICE_GENDER_MIGRATION_KEY, "1"); } catch (_) {}
+      } else {
+        cfg.voiceGender = cfg.voiceGender === "w" ? "w" : "m";
+      }
       cfg.voiceTouched = s.voiceTouched === true;
       if (!localStorage.getItem(VOICE_MIGRATION_KEY)) {
         if (s.voiceTouched !== true) {
@@ -148,6 +160,7 @@ export function loadInitialCfg() {
         localStorage.setItem("cal-v096-theme-default", "1");
         localStorage.setItem("cal-v097-obsidian-theme", "1");
         localStorage.setItem(VOICE_MIGRATION_KEY, "1");
+        localStorage.setItem(VOICE_GENDER_MIGRATION_KEY, "1");
       } catch (_) {}
     }
   } catch (_) {}

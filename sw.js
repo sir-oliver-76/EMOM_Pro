@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emom-pro-static-v0.9.6-mod16';
+const CACHE_NAME = 'emom-pro-static-v0.9.6-mod17';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -163,17 +163,128 @@ const STATIC_ASSETS = [
   './assets/voice/m/setRest_2.mp3'
 ];
 
+const EXERCISE_VOICE_CLIPS = [
+  'ex_active_hang.mp3',
+  'ex_archer_pullups.mp3',
+  'ex_archer_pushups.mp3',
+  'ex_australian_pullups.mp3',
+  'ex_back_extensions.mp3',
+  'ex_bar_knee_tucks.mp3',
+  'ex_bench_dips.mp3',
+  'ex_bicycle_crunches.mp3',
+  'ex_bird_dog.mp3',
+  'ex_box_jumps.mp3',
+  'ex_bulgarian_split_squats.mp3',
+  'ex_burpees.mp3',
+  'ex_butt_kicks.mp3',
+  'ex_calf_raises.mp3',
+  'ex_chinups.mp3',
+  'ex_db_curls.mp3',
+  'ex_db_deadlift.mp3',
+  'ex_db_lateral_raise.mp3',
+  'ex_db_lunges.mp3',
+  'ex_db_rows.mp3',
+  'ex_db_russian_twist.mp3',
+  'ex_db_shoulder_press.mp3',
+  'ex_db_thrusters.mp3',
+  'ex_dead_bug.mp3',
+  'ex_dead_hang.mp3',
+  'ex_decline_pushups.mp3',
+  'ex_diamond_pushups.mp3',
+  'ex_dips.mp3',
+  'ex_double_unders.mp3',
+  'ex_fast_feet.mp3',
+  'ex_flutter_kicks.mp3',
+  'ex_glute_bridge.mp3',
+  'ex_goblet_squats.mp3',
+  'ex_hand_release_pushups.mp3',
+  'ex_handstand_pushups.mp3',
+  'ex_hanging_leg_raises.mp3',
+  'ex_high_knees.mp3',
+  'ex_hollow_hold.mp3',
+  'ex_incline_bar_pushups.mp3',
+  'ex_incline_pushups.mp3',
+  'ex_jumping_jacks.mp3',
+  'ex_jump_rope.mp3',
+  'ex_jump_squats.mp3',
+  'ex_kb_clean_press.mp3',
+  'ex_kb_deadlift.mp3',
+  'ex_kb_floor_press.mp3',
+  'ex_kb_halo.mp3',
+  'ex_kb_rows.mp3',
+  'ex_kb_swings.mp3',
+  'ex_kb_thrusters.mp3',
+  'ex_knee_pushups.mp3',
+  'ex_knee_raises.mp3',
+  'ex_leg_raises.mp3',
+  'ex_lsit.mp3',
+  'ex_lunges.mp3',
+  'ex_mountain_climbers.mp3',
+  'ex_muscle_ups.mp3',
+  'ex_negative_pullups.mp3',
+  'ex_pike_pushups.mp3',
+  'ex_pistol_squats.mp3',
+  'ex_plank.mp3',
+  'ex_prone_swimmers.mp3',
+  'ex_prone_ytw.mp3',
+  'ex_pullups.mp3',
+  'ex_pushups.mp3',
+  'ex_reverse_lunges.mp3',
+  'ex_reverse_plank.mp3',
+  'ex_reverse_snow_angels.mp3',
+  'ex_russian_twists.mp3',
+  'ex_scapula_pulls.mp3',
+  'ex_seal_jacks.mp3',
+  'ex_shadow_boxing.mp3',
+  'ex_side_plank.mp3',
+  'ex_single_leg_glute_bridge.mp3',
+  'ex_skater_jumps.mp3',
+  'ex_squats.mp3',
+  'ex_sumo_squats.mp3',
+  'ex_superman_hold.mp3',
+  'ex_superman_pulls.mp3',
+  'ex_tucked_front_lever.mp3',
+  'ex_wall_handstand_hold.mp3',
+  'ex_wall_pushups.mp3',
+  'ex_wall_sit.mp3',
+  'ex_wide_pushups.mp3'
+];
+
+const OPTIONAL_VOICE_ASSETS = [
+  ...EXERCISE_VOICE_CLIPS.map((file) => './assets/voice/m/' + file),
+  ...EXERCISE_VOICE_CLIPS.map((file) => './assets/voice/w/' + file)
+];
+
+const cacheOptionalAsset = (cache, url) =>
+  fetch(new Request(url, { cache: 'reload' }))
+    .then((res) => {
+      if (!res || !res.ok || res.status === 206) return;
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct.startsWith('text/html')) return;
+      return cache.put(url, res);
+    })
+    .catch(() => {});
+
+const cacheOptionalAssetsChunked = async (cache, urls, chunkSize = 16) => {
+  for (let i = 0; i < urls.length; i += chunkSize) {
+    await Promise.allSettled(urls.slice(i, i + chunkSize).map((url) => cacheOptionalAsset(cache, url)));
+  }
+};
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        STATIC_ASSETS.map((url) =>
-          fetch(new Request(url, { cache: 'reload' })).then((res) => {
-            if (!res.ok) throw new Error('SW precache failed: ' + url + ' (' + res.status + ')');
-            return cache.put(url, res);
-          })
-        )
-      ))
+      .then(async (cache) => {
+        await Promise.all(
+          STATIC_ASSETS.map((url) =>
+            fetch(new Request(url, { cache: 'reload' })).then((res) => {
+              if (!res.ok) throw new Error('SW precache failed: ' + url + ' (' + res.status + ')');
+              return cache.put(url, res);
+            })
+          )
+        );
+        await cacheOptionalAssetsChunked(cache, OPTIONAL_VOICE_ASSETS);
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -216,7 +327,7 @@ self.addEventListener('fetch', (event) => {
 
   const isAssetPath = relPath.startsWith('assets/');
   const isSrcModule = relPath.startsWith('src/') && /\.(?:js|css|json)$/i.test(relPath);
-  const isStaticListed = STATIC_ASSETS.includes('./' + relPath);
+  const isStaticListed = STATIC_ASSETS.includes('./' + relPath) || OPTIONAL_VOICE_ASSETS.includes('./' + relPath);
 
   // /src/* JS/CSS/JSON modules: network-first (revalidating HTTP cache) with offline fallback so code updates take effect immediately
   if (isSrcModule) {
@@ -255,7 +366,7 @@ self.addEventListener('fetch', (event) => {
           }
         }
         return res;
-      }).catch(() => cached);
+      }).catch(() => cached || (relPath.startsWith('assets/voice/') ? new Response('', { status: 404, statusText: 'Not Found' }) : cached));
       return cached || netFetch;
     })
   );
